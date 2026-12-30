@@ -32,7 +32,7 @@ jobs:
             set -e
 
             echo "=============================="
-            echo "ZS Backend API Deployment APP_DIR_STAGE APP_DIR"
+            echo "ZS Backend API Deployment APP_DIR_STAGE APP_DIR "
             echo "=============================="
 
             cd "${{ secrets.APP_DIR }}"
