@@ -284,8 +284,8 @@ export class VendorTransactionSummaryService {
         .select(
           `COALESCE(SUM(
             CASE
-              WHEN COALESCE(e.totalAmount, 0) > 0 THEN e.totalAmount
-              ELSE COALESCE(e.amount, 0) + COALESCE(e.cashAmount, 0)
+              WHEN COALESCE("e"."totalAmount", 0) > 0 THEN "e"."totalAmount"
+              ELSE COALESCE("e"."amount", 0) + COALESCE("e"."cashAmount", 0)
             END
           ), 0)`,
           'total',
