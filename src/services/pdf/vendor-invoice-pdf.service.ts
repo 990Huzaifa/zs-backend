@@ -18,6 +18,10 @@ import {
 import { VendorInvoiceStatus } from '../../database/entities/vendor/vendor-invoice.entity';
 import { VendorInvoicesService } from '../vendor-invoices.service';
 
+type InvoiceIconKind = 'user' | 'doc' | 'calendar' | 'coins' | 'box' | 'truck';
+
+const ICON_VIEW = 24;
+
 const MUTED = '#64748b';
 const BORDER = '#d7dee8';
 const BLUE = '#cfe9f8';
@@ -431,8 +435,15 @@ export class VendorInvoicePdfService {
 
     doc.roundedRect(MARGIN, y, leftW, h, 8).fill(BLUE);
     doc.roundedRect(MARGIN + leftW + gap, y, rightW, h, 8).fill(LIME);
-    this.drawIconCircle(doc, MARGIN + 10, y + 8);
-    this.drawIconCircle(doc, MARGIN + leftW + gap + 10, y + 8);
+    this.drawIconBadge(doc, 'user', MARGIN + 10, y + 8);
+    this.drawIconBadge(
+      doc,
+      'doc',
+      MARGIN + leftW + gap + 10,
+      y + 8,
+      22,
+      '#1f2937',
+    );
 
     doc
       .fillColor(MUTED)
@@ -474,11 +485,27 @@ export class VendorInvoicePdfService {
     const gap = 6;
     const w = (contentW - gap * 3) / 4;
     const h = 34;
-    const cards = [
-      { label: 'INVOICE DATE', value: this.fmtDate(invoice.invoiceDate) },
-      { label: 'TOTAL', value: this.money(total) },
-      { label: 'RECORDS', value: String(invoice.items?.length ?? 0) },
-      { label: 'CREATED', value: this.fmtDateTime(invoice.createdAt) },
+    const cards: Array<{
+      label: string;
+      value: string;
+      icon: Exclude<InvoiceIconKind, 'truck'>;
+    }> = [
+      {
+        label: 'INVOICE DATE',
+        value: this.fmtDate(invoice.invoiceDate),
+        icon: 'calendar',
+      },
+      { label: 'TOTAL', value: this.money(total), icon: 'coins' },
+      {
+        label: 'RECORDS',
+        value: String(invoice.items?.length ?? 0),
+        icon: 'box',
+      },
+      {
+        label: 'CREATED',
+        value: this.fmtDateTime(invoice.createdAt),
+        icon: 'calendar',
+      },
     ];
     cards.forEach((card, i) => {
       const x = MARGIN + i * (w + gap);
@@ -487,7 +514,7 @@ export class VendorInvoicePdfService {
         .lineWidth(0.8)
         .strokeColor(BORDER)
         .stroke();
-      this.drawIconCircle(doc, x + 8, y + 8, 16);
+      this.drawIconBadge(doc, card.icon, x + 8, y + 8, 16);
       doc
         .fillColor(MUTED)
         .font('Helvetica-Bold')
@@ -515,7 +542,7 @@ export class VendorInvoicePdfService {
       .lineWidth(0.8)
       .strokeColor(BORDER)
       .stroke();
-    this.drawIconCircle(doc, MARGIN + 8, y + 8, 16);
+    this.drawIconBadge(doc, 'doc', MARGIN + 8, y + 8, 16);
     doc
       .fillColor(MUTED)
       .font('Helvetica-Bold')
@@ -543,11 +570,12 @@ export class VendorInvoicePdfService {
     const headH = TABLE_HEAD_H;
     doc.roundedRect(MARGIN, y, contentW, headH, 8).fill('#111111');
     doc.rect(MARGIN, y + 10, contentW, 10).fill('#111111');
+    this.drawTruckIcon(doc, MARGIN + 10, y + 4, 12);
     doc
       .fillColor('#ffffff')
       .font('Helvetica-Bold')
       .fontSize(9)
-      .text('LINKED PURCHASES', MARGIN + 12, y + 6, { width: contentW - 24 });
+      .text('LINKED PURCHASES', MARGIN + 26, y + 6, { width: contentW - 38 });
 
     const cols = this.colWidths(contentW);
     let rowY = y + headH;
@@ -808,13 +836,94 @@ export class VendorInvoicePdfService {
     });
   }
 
-  private drawIconCircle(
+  /** Black circle with the same white glyph used on vendor invoice print. */
+  private drawIconBadge(
     doc: PDFKit.PDFDocument,
+    kind: Exclude<InvoiceIconKind, 'truck'>,
     x: number,
     y: number,
     size = 22,
+    bg = '#111111',
   ) {
-    doc.circle(x + size / 2, y + size / 2, size / 2).fill('#111111');
+    doc.save();
+    doc.circle(x + size / 2, y + size / 2, size / 2).fill(bg);
+    const glyph = size * (16 / 28);
+    this.drawStrokeIcon(
+      doc,
+      kind,
+      x + (size - glyph) / 2,
+      y + (size - glyph) / 2,
+      glyph,
+      '#ffffff',
+    );
+    doc.restore();
+  }
+
+  private drawStrokeIcon(
+    doc: PDFKit.PDFDocument,
+    kind: Exclude<InvoiceIconKind, 'truck'>,
+    x: number,
+    y: number,
+    size: number,
+    color: string,
+  ) {
+    const scale = size / ICON_VIEW;
+    doc.save();
+    doc.translate(x, y).scale(scale);
+    doc
+      .strokeColor(color)
+      .fillColor(color)
+      .lineWidth(2)
+      .lineCap('round')
+      .lineJoin('round');
+
+    if (kind === 'user') {
+      doc.path('M20 21a8 8 0 0 0-16 0').stroke();
+      doc.circle(12, 8, 4).stroke();
+    } else if (kind === 'doc') {
+      doc
+        .path('M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z')
+        .stroke();
+      doc.path('M14 2v6h6').stroke();
+      doc.path('M8 13h8').stroke();
+      doc.path('M8 17h6').stroke();
+    } else if (kind === 'calendar') {
+      doc.roundedRect(3, 4, 18, 18, 2).stroke();
+      doc.path('M16 2v4').stroke();
+      doc.path('M8 2v4').stroke();
+      doc.path('M3 10h18').stroke();
+    } else if (kind === 'coins') {
+      doc.ellipse(12, 6, 7, 3).stroke();
+      doc.path('M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6').stroke();
+      doc.path('M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6').stroke();
+    } else {
+      doc
+        .path(
+          'M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z',
+        )
+        .stroke();
+      doc.path('M3.3 7 12 12l8.7-5').stroke();
+      doc.path('M12 22V12').stroke();
+    }
+
+    doc.restore();
+  }
+
+  private drawTruckIcon(
+    doc: PDFKit.PDFDocument,
+    x: number,
+    y: number,
+    size: number,
+  ) {
+    const scale = size / ICON_VIEW;
+    doc.save();
+    doc.translate(x, y).scale(scale);
+    doc.fillColor('#ffffff');
+    doc.path('M3 7h11v8H3z').fill('#ffffff');
+    doc.path('M14 10h4l3 3v2h-7z').fill('#ffffff');
+    doc.circle(7, 17, 2).fill('#ffffff');
+    doc.circle(17, 17, 2).fill('#ffffff');
+    doc.restore();
   }
 
   private money(n: number): string {
