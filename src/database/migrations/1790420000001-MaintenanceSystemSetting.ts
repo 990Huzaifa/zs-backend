@@ -1,8 +1,6 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class MaintenanceSystemSetting1790420000001
-  implements MigrationInterface
-{
+export class MaintenanceSystemSetting1790420000001 implements MigrationInterface {
   name = 'MaintenanceSystemSetting1790420000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

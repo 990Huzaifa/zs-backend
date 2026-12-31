@@ -59,9 +59,7 @@ async function seedVehicleLeaves(
   const parentCode = COA_PARENT_CODES.VEHICLES;
   const parent = await coaRepo.findOne({ where: { code: parentCode } });
   if (!parent) {
-    console.log(
-      `⚠️  Skip vehicle leaves: parent ${parentCode} not found`,
-    );
+    console.log(`⚠️  Skip vehicle leaves: parent ${parentCode} not found`);
     return;
   }
 

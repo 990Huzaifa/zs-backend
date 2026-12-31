@@ -398,15 +398,13 @@ export class ClientBudgetsService {
       description:
         dto.description !== undefined
           ? dto.description
-          : budget.description ?? null,
+          : (budget.description ?? null),
       loadingUnloading:
         dto.loadingUnloading !== undefined
           ? dto.loadingUnloading
           : num(budget.loadingUnloading),
       foodPerDay:
-        dto.foodPerDay !== undefined
-          ? dto.foodPerDay
-          : num(budget.foodPerDay),
+        dto.foodPerDay !== undefined ? dto.foodPerDay : num(budget.foodPerDay),
       noOfDays:
         dto.noOfDays !== undefined ? dto.noOfDays : num(budget.noOfDays),
       totalFoodCash:
@@ -455,11 +453,9 @@ export class ClientBudgetsService {
       driverRewardCondition:
         dto.driverRewardCondition !== undefined
           ? dto.driverRewardCondition
-          : budget.driverRewardCondition ?? null,
+          : (budget.driverRewardCondition ?? null),
       finalTotal:
-        dto.finalTotal !== undefined
-          ? dto.finalTotal
-          : num(budget.finalTotal),
+        dto.finalTotal !== undefined ? dto.finalTotal : num(budget.finalTotal),
     };
   }
 
@@ -476,11 +472,7 @@ export class ClientBudgetsService {
     const excess = this.toNum(base.allowExcessKm) ?? 0;
 
     let returnKm = this.toNum(base.returnKm);
-    if (
-      includeReturn &&
-      oneSide != null &&
-      explicit.returnKm === undefined
-    ) {
+    if (includeReturn && oneSide != null && explicit.returnKm === undefined) {
       returnKm = oneSide;
     }
 

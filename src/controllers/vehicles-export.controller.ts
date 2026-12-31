@@ -72,10 +72,6 @@ export class VehiclesExportController {
     @CurrentUser() user: User,
     @Param('jobId', ParseUUIDPipe) jobId: string,
   ) {
-    return this.exportJobsService.getJob(
-      ExportEntityType.VEHICLE,
-      user,
-      jobId,
-    );
+    return this.exportJobsService.getJob(ExportEntityType.VEHICLE, user, jobId);
   }
 }

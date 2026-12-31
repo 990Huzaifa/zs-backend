@@ -3,9 +3,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
 /**
  * Optional bilty → transportation_products FK.
  */
-export class BiltyTransportationProduct1790980000001
-  implements MigrationInterface
-{
+export class BiltyTransportationProduct1790980000001 implements MigrationInterface {
   name = 'BiltyTransportationProduct1790980000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

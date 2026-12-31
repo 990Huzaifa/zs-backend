@@ -102,8 +102,12 @@ export class ClientBudgets1791330000001 implements MigrationInterface {
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`DROP INDEX IF EXISTS "IDX_client_budgets_vehicleTypeId"`);
-    await queryRunner.query(`DROP INDEX IF EXISTS "IDX_client_budgets_clientId"`);
+    await queryRunner.query(
+      `DROP INDEX IF EXISTS "IDX_client_budgets_vehicleTypeId"`,
+    );
+    await queryRunner.query(
+      `DROP INDEX IF EXISTS "IDX_client_budgets_clientId"`,
+    );
     await queryRunner.query(`
       ALTER TABLE "client_budgets"
         DROP CONSTRAINT IF EXISTS "FK_client_budgets_vehicleCapacityId"

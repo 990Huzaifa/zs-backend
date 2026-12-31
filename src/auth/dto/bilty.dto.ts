@@ -36,7 +36,6 @@ export {
   UpdateBiltyFreightDto,
 } from './bilty-freight.dto';
 
-
 export class BiltyStopContactDto {
   @IsOptional()
   @IsString()

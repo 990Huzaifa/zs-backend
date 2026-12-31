@@ -74,7 +74,7 @@ export const TRIP_OTHER_EXPENSE_VOUCHER_PREFIX = 'OTC-';
 export async function nextSerialCode<T extends ObjectLiteral>(
   repo: Repository<T>,
   prefix: string,
-  codeColumn: keyof T & string = 'code' as keyof T & string,
+  codeColumn: keyof T & string = 'code',
   pad: number = SERIAL_CODE_PAD,
   skip: number = 0,
 ): Promise<string> {

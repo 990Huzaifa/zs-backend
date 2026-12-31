@@ -5,9 +5,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * optional `loadingDate` and `docNo` per stop object.
  * Column type stays jsonb — no ALTER TABLE required.
  */
-export class BiltyStopsContactLoadingDateDocNo1791280000001
-  implements MigrationInterface
-{
+export class BiltyStopsContactLoadingDateDocNo1791280000001 implements MigrationInterface {
   name = 'BiltyStopsContactLoadingDateDocNo1791280000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

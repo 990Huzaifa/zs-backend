@@ -173,5 +173,3 @@ export class DriverDocument {
   @UpdateDateColumn()
   updatedAt: Date;
 }
-
-

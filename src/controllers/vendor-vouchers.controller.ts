@@ -36,9 +36,7 @@ import { VendorVouchersService } from '../services/vouchers/vendor.service';
 @Controller('vendor-vouchers')
 @UseGuards(JwtAuthGuard, PermissionGuard)
 export class VendorVouchersController {
-  constructor(
-    private readonly vendorVouchersService: VendorVouchersService,
-  ) {}
+  constructor(private readonly vendorVouchersService: VendorVouchersService) {}
 
   @Post()
   @RequirePermissions('CREATE_VENDOR_VOUCHER')

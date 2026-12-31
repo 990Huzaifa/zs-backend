@@ -933,9 +933,7 @@ export class JobCardsService {
       jobCard.status === JobCardStatus.COMPLETED ||
       jobCard.status === JobCardStatus.CANCELLED
     ) {
-      throw new BadRequestException(
-        `Cannot edit a ${jobCard.status} job card`,
-      );
+      throw new BadRequestException(`Cannot edit a ${jobCard.status} job card`);
     }
   }
 

@@ -5,9 +5,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * Fresh installs get nullable; already-applied DBs are fixed by
  * BrokerTransporterOwnerPhoneNullable1790820000001.
  */
-export class BrokerTransporterOwnerPhone1790810000001
-  implements MigrationInterface
-{
+export class BrokerTransporterOwnerPhone1790810000001 implements MigrationInterface {
   name = 'BrokerTransporterOwnerPhone1790810000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
@@ -24,8 +22,6 @@ export class BrokerTransporterOwnerPhone1790810000001
     await queryRunner.query(
       `ALTER TABLE "transporters" DROP COLUMN "ownerPhone"`,
     );
-    await queryRunner.query(
-      `ALTER TABLE "brokers" DROP COLUMN "ownerPhone"`,
-    );
+    await queryRunner.query(`ALTER TABLE "brokers" DROP COLUMN "ownerPhone"`);
   }
 }

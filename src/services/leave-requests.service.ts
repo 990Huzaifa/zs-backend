@@ -66,7 +66,11 @@ export class LeaveRequestsService {
     private readonly notificationsService: NotificationsService,
   ) {}
 
-  async markLeave(dto: MarkLeaveDto, actor: User, activity?: ActivityActorContext) {
+  async markLeave(
+    dto: MarkLeaveDto,
+    actor: User,
+    activity?: ActivityActorContext,
+  ) {
     const startDate = this.normalizeDate(dto.startDate);
     const endDate = this.normalizeDate(dto.endDate);
     if (endDate < startDate) {
@@ -74,7 +78,9 @@ export class LeaveRequestsService {
     }
     const dayCount = countInclusiveDays(startDate, endDate);
     if (dayCount < 1 || dayCount > 93) {
-      throw new BadRequestException('Leave range must be between 1 and 93 days');
+      throw new BadRequestException(
+        'Leave range must be between 1 and 93 days',
+      );
     }
 
     const employee = await this.employeeRepo.findOne({
@@ -94,8 +100,7 @@ export class LeaveRequestsService {
         year,
         dto.leaveType,
       );
-      const remaining =
-        Number(balance.entitledDays) - Number(balance.usedDays);
+      const remaining = Number(balance.entitledDays) - Number(balance.usedDays);
       if (days > remaining) {
         throw new BadRequestException(
           `Insufficient leave balance (${remaining} day(s) remaining)`,
@@ -115,9 +120,12 @@ export class LeaveRequestsService {
     if (conflict && conflict.status !== AttendanceStatus.ON_LEAVE) {
       // Allow overwrite only if incomplete/absent; block present/late punches
       if (
-        [AttendanceStatus.PRESENT, AttendanceStatus.LATE, AttendanceStatus.HALF_DAY, AttendanceStatus.INCOMPLETE].includes(
-          conflict.status as AttendanceStatus,
-        ) &&
+        [
+          AttendanceStatus.PRESENT,
+          AttendanceStatus.LATE,
+          AttendanceStatus.HALF_DAY,
+          AttendanceStatus.INCOMPLETE,
+        ].includes(conflict.status as AttendanceStatus) &&
         conflict.firstCheckIn
       ) {
         throw new BadRequestException(
@@ -185,7 +193,11 @@ export class LeaveRequestsService {
 
     if (dto.leaveType !== LeaveType.UNPAID) {
       const year = Number(startDate.slice(0, 4));
-      const balance = await this.ensureBalance(employee.id, year, dto.leaveType);
+      const balance = await this.ensureBalance(
+        employee.id,
+        year,
+        dto.leaveType,
+      );
       balance.usedDays = Number(balance.usedDays) + days;
       await this.balanceRepo.save(balance);
     }
@@ -231,7 +243,9 @@ export class LeaveRequestsService {
   async getBalance(employeeId: string, year?: number) {
     const y = year ?? new Date().getUTCFullYear();
     await this.ensureEmployee(employeeId);
-    const types = Object.values(LeaveType).filter((t) => t !== LeaveType.UNPAID);
+    const types = Object.values(LeaveType).filter(
+      (t) => t !== LeaveType.UNPAID,
+    );
     const rows: LeaveBalance[] = [];
     for (const leaveType of types) {
       rows.push(await this.ensureBalance(employeeId, y, leaveType));
@@ -248,7 +262,10 @@ export class LeaveRequestsService {
     };
   }
 
-  async upsertBalance(dto: UpsertLeaveBalanceDto, activity?: ActivityActorContext) {
+  async upsertBalance(
+    dto: UpsertLeaveBalanceDto,
+    activity?: ActivityActorContext,
+  ) {
     await this.ensureEmployee(dto.employeeId);
     let balance = await this.balanceRepo.findOne({
       where: {

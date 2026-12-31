@@ -150,7 +150,8 @@ export class VendorTransactionSummaryService {
     }
 
     periodRows.sort((a, b) => {
-      if (a.sortDate !== b.sortDate) return a.sortDate.localeCompare(b.sortDate);
+      if (a.sortDate !== b.sortDate)
+        return a.sortDate.localeCompare(b.sortDate);
       return a.sortKey.localeCompare(b.sortKey);
     });
 
@@ -235,8 +236,7 @@ export class VendorTransactionSummaryService {
       slipNumber: null,
     });
 
-    const displayName =
-      vendor.vendorName?.trim() || vendor.ownerName.trim();
+    const displayName = vendor.vendorName?.trim() || vendor.ownerName.trim();
     const partyAccount = await this.resolvePartyAccount(displayName);
 
     return {

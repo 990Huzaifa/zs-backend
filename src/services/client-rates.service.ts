@@ -35,7 +35,7 @@ import {
   VehicleType,
   VehicleTypeMeasurement,
 } from '../database/entities/vehicle.entity';
-import { VendorProduct } from   '../database/entities/vendor/vendor.entity';
+import { VendorProduct } from '../database/entities/vendor/vendor.entity';
 import { ActivitiesService } from './activities.service';
 
 /** Rolling price history retained per client rate. */
@@ -847,9 +847,7 @@ export class ClientRatesService {
       rate.fixedRatePercentage = this.formatRate(dto.fixedRatePercentage);
     }
     if (dto.variableRatePercentage !== undefined) {
-      rate.variableRatePercentage = this.formatRate(
-        dto.variableRatePercentage,
-      );
+      rate.variableRatePercentage = this.formatRate(dto.variableRatePercentage);
     }
 
     const pricingChanged = this.hasPricingChanged(
@@ -1082,9 +1080,7 @@ export class ClientRatesService {
       rate.fixedRatePercentage = this.formatRate(dto.fixedRatePercentage);
     }
     if (dto.variableRatePercentage !== undefined) {
-      rate.variableRatePercentage = this.formatRate(
-        dto.variableRatePercentage,
-      );
+      rate.variableRatePercentage = this.formatRate(dto.variableRatePercentage);
     }
   }
 
@@ -1175,14 +1171,15 @@ export class ClientRatesService {
     return this.toPersistable(clientId, item, masters);
   }
 
-  private async ensurePickupLocation(clientId: string, pickupLocationId: string) {
+  private async ensurePickupLocation(
+    clientId: string,
+    pickupLocationId: string,
+  ) {
     const location = await this.pickupRepo.findOne({
       where: { id: pickupLocationId, clientId },
     });
     if (!location) {
-      throw new NotFoundException(
-        'Pickup location not found for this client',
-      );
+      throw new NotFoundException('Pickup location not found for this client');
     }
   }
 
@@ -1194,9 +1191,7 @@ export class ClientRatesService {
       where: { id: dropoffLocationId, clientId },
     });
     if (!location) {
-      throw new NotFoundException(
-        'Dropoff location not found for this client',
-      );
+      throw new NotFoundException('Dropoff location not found for this client');
     }
   }
 

@@ -33,12 +33,8 @@ export class JobCardFields1790500000001 implements MigrationInterface {
     await queryRunner.query(
       `ALTER TABLE "job_card_items" ADD "attachment" jsonb`,
     );
-    await queryRunner.query(
-      `ALTER TABLE "job_card_items" ADD "note" text`,
-    );
-    await queryRunner.query(
-      `ALTER TABLE "job_card_items" ADD "remarks" text`,
-    );
+    await queryRunner.query(`ALTER TABLE "job_card_items" ADD "note" text`);
+    await queryRunner.query(`ALTER TABLE "job_card_items" ADD "remarks" text`);
     await queryRunner.query(
       `ALTER TABLE "job_card_items" ADD "workshopLocation" character varying(255)`,
     );
@@ -66,9 +62,7 @@ export class JobCardFields1790500000001 implements MigrationInterface {
     await queryRunner.query(
       `UPDATE "job_card_items" SET "status" = 'pending' WHERE "status" = 'deferred'`,
     );
-    await queryRunner.query(
-      `DROP TYPE "public"."job_card_items_status_enum"`,
-    );
+    await queryRunner.query(`DROP TYPE "public"."job_card_items_status_enum"`);
     await queryRunner.query(
       `CREATE TYPE "public"."job_card_items_status_enum_new" AS ENUM('pending', 'in_progress', 'open', 'completed', 'cancelled')`,
     );
@@ -97,9 +91,7 @@ export class JobCardFields1790500000001 implements MigrationInterface {
     await queryRunner.query(
       `UPDATE "job_card_items" SET "status" = 'deferred' WHERE "status" = 'pending'`,
     );
-    await queryRunner.query(
-      `DROP TYPE "public"."job_card_items_status_enum"`,
-    );
+    await queryRunner.query(`DROP TYPE "public"."job_card_items_status_enum"`);
     await queryRunner.query(
       `CREATE TYPE "public"."job_card_items_status_enum_old" AS ENUM('open', 'in_progress', 'resolved', 'deferred', 'cancelled')`,
     );
@@ -127,9 +119,7 @@ export class JobCardFields1790500000001 implements MigrationInterface {
     await queryRunner.query(
       `ALTER TABLE "job_card_items" DROP COLUMN "remarks"`,
     );
-    await queryRunner.query(
-      `ALTER TABLE "job_card_items" DROP COLUMN "note"`,
-    );
+    await queryRunner.query(`ALTER TABLE "job_card_items" DROP COLUMN "note"`);
     await queryRunner.query(
       `ALTER TABLE "job_card_items" DROP COLUMN "attachment"`,
     );
@@ -149,8 +139,6 @@ export class JobCardFields1790500000001 implements MigrationInterface {
     await queryRunner.query(
       `ALTER TABLE "job_cards" DROP COLUMN "effectiveDate"`,
     );
-    await queryRunner.query(
-      `ALTER TABLE "job_cards" DROP COLUMN "raiseDate"`,
-    );
+    await queryRunner.query(`ALTER TABLE "job_cards" DROP COLUMN "raiseDate"`);
   }
 }

@@ -24,9 +24,7 @@ import {
   ActivityAction,
   ActivityModule,
 } from '../database/entities/activity.entity';
-import {
-  ChartOfAccountKind,
-} from '../database/entities/chart-of-account.entity';
+import { ChartOfAccountKind } from '../database/entities/chart-of-account.entity';
 import {
   Department,
   Employee,
@@ -100,7 +98,9 @@ export class EmployeesService {
   }
 
   /** Case A: attach HR profile to an existing user. */
-  private async createFromExistingUser(dto: CreateEmployeeDto): Promise<string> {
+  private async createFromExistingUser(
+    dto: CreateEmployeeDto,
+  ): Promise<string> {
     const userId = dto.userId!;
     const user = await this.userRepo.findOne({ where: { id: userId } });
     if (!user) {
@@ -161,9 +161,7 @@ export class EmployeesService {
       );
     }
 
-    const email = dto.email?.trim()
-      ? dto.email.toLowerCase().trim()
-      : null;
+    const email = dto.email?.trim() ? dto.email.toLowerCase().trim() : null;
     if (email) {
       const existing = await this.userRepo.findOne({ where: { email } });
       if (existing) {
@@ -186,7 +184,9 @@ export class EmployeesService {
           email,
           password: hashedPassword,
           phone,
-          profileType: isDriverRole ? ProfileType.DRIVER : ProfileType.COMPANY_USER,
+          profileType: isDriverRole
+            ? ProfileType.DRIVER
+            : ProfileType.COMPANY_USER,
           role,
           roleId: role.id,
           code,
@@ -355,9 +355,7 @@ export class EmployeesService {
       user.name = dto.name.trim();
     }
     if (dto.email !== undefined) {
-      const email = dto.email?.trim()
-        ? dto.email.toLowerCase().trim()
-        : null;
+      const email = dto.email?.trim() ? dto.email.toLowerCase().trim() : null;
       if (email && email !== user.email) {
         const existing = await this.userRepo.findOne({ where: { email } });
         if (existing && existing.id !== user.id) {
@@ -419,11 +417,13 @@ export class EmployeesService {
     return { id, deleted: true };
   }
 
-  async listUtility(opts: {
-    search?: string;
-    departmentId?: string;
-    employmentType?: EmploymentType;
-  } = {}) {
+  async listUtility(
+    opts: {
+      search?: string;
+      departmentId?: string;
+      employmentType?: EmploymentType;
+    } = {},
+  ) {
     const qb = this.employeeRepo
       .createQueryBuilder('employee')
       .leftJoinAndSelect('employee.user', 'user')

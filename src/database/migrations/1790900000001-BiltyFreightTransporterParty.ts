@@ -4,9 +4,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * Bilty freights can settle against broker OR transporter.
  * Adds partyType + transporterId; brokerId becomes nullable.
  */
-export class BiltyFreightTransporterParty1790900000001
-  implements MigrationInterface
-{
+export class BiltyFreightTransporterParty1790900000001 implements MigrationInterface {
   name = 'BiltyFreightTransporterParty1790900000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

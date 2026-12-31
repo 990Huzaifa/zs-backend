@@ -7,9 +7,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * - TRIP_MTAG_EXPENSE_VEHICLE
  * - TRIP_OTHER_EXPENSE_VEHICLE
  */
-export class TripExpenseVehicleLedgerEnum1791210000001
-  implements MigrationInterface
-{
+export class TripExpenseVehicleLedgerEnum1791210000001 implements MigrationInterface {
   name = 'TripExpenseVehicleLedgerEnum1791210000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

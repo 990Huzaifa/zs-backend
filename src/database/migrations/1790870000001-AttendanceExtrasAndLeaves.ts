@@ -4,9 +4,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * Attendance UI extras + leave requests/balances.
  * Also unique (employeeId, attendanceDate) for roster queries.
  */
-export class AttendanceExtrasAndLeaves1790870000001
-  implements MigrationInterface
-{
+export class AttendanceExtrasAndLeaves1790870000001 implements MigrationInterface {
   name = 'AttendanceExtrasAndLeaves1790870000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

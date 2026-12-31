@@ -102,9 +102,6 @@ export class UsersController {
     @Req() req: Request,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    return this.usersService.removeAvatar(
-      id,
-      buildActivityContext(user, req),
-    );
+    return this.usersService.removeAvatar(id, buildActivityContext(user, req));
   }
 }

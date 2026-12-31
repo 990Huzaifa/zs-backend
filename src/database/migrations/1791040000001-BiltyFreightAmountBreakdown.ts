@@ -5,9 +5,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * detentionAmount, stopCommissionAmount, othersAmount, totalAmount.
  * Keeps remarks + proofImages.
  */
-export class BiltyFreightAmountBreakdown1791040000001
-  implements MigrationInterface
-{
+export class BiltyFreightAmountBreakdown1791040000001 implements MigrationInterface {
   name = 'BiltyFreightAmountBreakdown1791040000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

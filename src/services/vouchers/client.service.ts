@@ -4,7 +4,13 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, EntityManager, In, Repository, SelectQueryBuilder } from 'typeorm';
+import {
+  DataSource,
+  EntityManager,
+  In,
+  Repository,
+  SelectQueryBuilder,
+} from 'typeorm';
 import {
   ChangeClientVoucherStatusDto,
   CreateClientVoucherBatchDto,
@@ -94,10 +100,7 @@ export class ClientVouchersService {
       try {
         await this.validateClient(entry.clientId);
         await this.validateAssetAccount(entry.assetAccId);
-        await this.validateClientInvoice(
-          entry.clientId,
-          entry.clientInvoiceId,
-        );
+        await this.validateClientInvoice(entry.clientId, entry.clientInvoiceId);
         this.validateChequeFields(
           entry.paymentMethod,
           entry.chequeNumber,
@@ -671,10 +674,7 @@ export class ClientVouchersService {
     );
   }
 
-  private assertStatusTransition(
-    current: VoucherStatus,
-    next: VoucherStatus,
-  ) {
+  private assertStatusTransition(current: VoucherStatus, next: VoucherStatus) {
     if (current === next) {
       throw new BadRequestException(`Voucher is already ${current}`);
     }
@@ -686,10 +686,7 @@ export class ClientVouchersService {
         'Paid vouchers cannot change status (ledger already posted)',
       );
     }
-    if (
-      next !== VoucherStatus.PAID &&
-      next !== VoucherStatus.CANCELLED
-    ) {
+    if (next !== VoucherStatus.PAID && next !== VoucherStatus.CANCELLED) {
       throw new BadRequestException(
         'Pending vouchers can only move to PAID or CANCELLED',
       );

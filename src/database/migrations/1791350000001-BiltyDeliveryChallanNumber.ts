@@ -3,9 +3,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
 /**
  * bilty.deliveryChallanNumber — synced from connected non-cancelled trip UC/DC load.
  */
-export class BiltyDeliveryChallanNumber1791350000001
-  implements MigrationInterface
-{
+export class BiltyDeliveryChallanNumber1791350000001 implements MigrationInterface {
   name = 'BiltyDeliveryChallanNumber1791350000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

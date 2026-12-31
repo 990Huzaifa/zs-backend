@@ -236,7 +236,10 @@ export class Vehicle {
   @OneToMany(() => AssignedDriver, (ad) => ad.vehicle)
   assignedDrivers: AssignedDriver[];
 
-  @OneToMany(() => DeliveryChallan, (deliveryChallan) => deliveryChallan.vehicle)
+  @OneToMany(
+    () => DeliveryChallan,
+    (deliveryChallan) => deliveryChallan.vehicle,
+  )
   deliveryChallans: DeliveryChallan[];
 
   @CreateDateColumn()
@@ -282,7 +285,6 @@ export class VehicleDocument {
   @UpdateDateColumn()
   updatedAt: Date;
 }
-
 
 @Entity('assigned_drivers')
 export class AssignedDriver {
@@ -343,5 +345,3 @@ export class AssignedDriver {
   @UpdateDateColumn()
   updatedAt: Date;
 }
-
-

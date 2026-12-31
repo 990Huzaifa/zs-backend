@@ -5,9 +5,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * scheduled | unscheduled | routine | emergency
  * (remap legacy `unplanned` → `unscheduled`)
  */
-export class JobCardMaintenanceType1790510000001
-  implements MigrationInterface
-{
+export class JobCardMaintenanceType1790510000001 implements MigrationInterface {
   name = 'JobCardMaintenanceType1790510000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

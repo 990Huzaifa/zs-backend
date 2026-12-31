@@ -105,10 +105,10 @@ export const entryType = EntryType;
 export type entryType = EntryType;
 
 @Entity('transactions')
-  @Index(['chartOfAccountId'])
-  @Index(['chartOfAccountId', 'createdAt'])
-  @Index(['referenceType', 'referenceId'])
-  @Index(['chartOfAccountId', 'transactionDate', 'createdAt'])
+@Index(['chartOfAccountId'])
+@Index(['chartOfAccountId', 'createdAt'])
+@Index(['referenceType', 'referenceId'])
+@Index(['chartOfAccountId', 'transactionDate', 'createdAt'])
 export class Transaction {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -147,7 +147,7 @@ export class Transaction {
   /** When true, row may appear on party ledgers (vendor/client statements). */
   @Column({ type: 'boolean', default: false })
   showInLedger: boolean;
-  
+
   @CreateDateColumn()
   createdAt: Date;
 

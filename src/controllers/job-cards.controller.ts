@@ -68,8 +68,7 @@ export class JobCardsController {
   async downloadQr(
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<StreamableFile> {
-    const { buffer, filename } =
-      await this.jobCardsService.getPublicQrPng(id);
+    const { buffer, filename } = await this.jobCardsService.getPublicQrPng(id);
     return new StreamableFile(buffer, {
       type: 'image/png',
       disposition: `inline; filename="${filename}"`,

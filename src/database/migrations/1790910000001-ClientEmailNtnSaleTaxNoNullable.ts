@@ -5,9 +5,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * Converts existing empty-string placeholders to NULL.
  * Unique constraints remain; PostgreSQL allows multiple NULLs.
  */
-export class ClientEmailNtnSaleTaxNoNullable1790910000001
-  implements MigrationInterface
-{
+export class ClientEmailNtnSaleTaxNoNullable1790910000001 implements MigrationInterface {
   name = 'ClientEmailNtnSaleTaxNoNullable1790910000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

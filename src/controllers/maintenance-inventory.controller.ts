@@ -29,9 +29,7 @@ import { MaintenanceInventoryService } from '../services/maintenance-inventory.s
 @Controller('maintenance-inventory')
 @UseGuards(JwtAuthGuard, PermissionGuard)
 export class MaintenanceInventoryController {
-  constructor(
-    private readonly inventoryService: MaintenanceInventoryService,
-  ) {}
+  constructor(private readonly inventoryService: MaintenanceInventoryService) {}
 
   @Get('stocks')
   @RequirePermissions('LIST_MAINTENANCE_INVENTORY')

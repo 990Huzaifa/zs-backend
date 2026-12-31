@@ -234,7 +234,10 @@ export class VehicleExportGenerator {
     ];
   }
 
-  private writeDetailSheet(sheet: ExcelJS.Worksheet, vehicle: ExportVehicleRow) {
+  private writeDetailSheet(
+    sheet: ExcelJS.Worksheet,
+    vehicle: ExportVehicleRow,
+  ) {
     const pairs: [string, string][] = [
       ['Reg No', vehicle.regNo ?? ''],
       ['Engine No', vehicle.enginNo ?? ''],
@@ -276,9 +279,13 @@ export class VehicleExportGenerator {
     sheet.addRow(['Contact', vehicle.contactNo ?? '']);
     sheet.addRow([]);
     sheet.addRow(['Documents']).font = { bold: true };
-    sheet
-      .addRow(['Name', 'Doc Type', 'Validity', 'Uploaded At', 'File Present'])
-      .font = { bold: true };
+    sheet.addRow([
+      'Name',
+      'Doc Type',
+      'Validity',
+      'Uploaded At',
+      'File Present',
+    ]).font = { bold: true };
 
     const docs = vehicle.documents ?? [];
     if (docs.length === 0) {
@@ -321,14 +328,16 @@ export class VehicleExportGenerator {
 
     const startTable = (): number => {
       doc.addPage({ size: 'A4', layout: 'landscape', margin: MARGIN });
-      let y = this.drawListBrandHeader(
-        doc,
-        branding,
-        logoBuf,
-        reportDateLabel,
-      );
+      let y = this.drawListBrandHeader(doc, branding, logoBuf, reportDateLabel);
       y = this.drawListSummaryBar(doc, y, contentW, vehicles.length);
-      return this.drawListTableHeader(doc, y, headers, colW, colPad, headerRowH);
+      return this.drawListTableHeader(
+        doc,
+        y,
+        headers,
+        colW,
+        colPad,
+        headerRowH,
+      );
     };
 
     let y = startTable();
@@ -401,13 +410,7 @@ export class VehicleExportGenerator {
     const range = doc.bufferedPageRange();
     for (let i = 0; i < range.count; i++) {
       doc.switchToPage(range.start + i);
-      this.drawListFooter(
-        doc,
-        branding,
-        reportDateLabel,
-        i + 1,
-        range.count,
-      );
+      this.drawListFooter(doc, branding, reportDateLabel, i + 1, range.count);
     }
   }
 
@@ -917,9 +920,7 @@ export class VehicleExportGenerator {
       ['Contact No', vehicle.contactNo ?? '—'],
       [
         'Designation',
-        DESIGNATION_LABELS[vehicle.Designation] ??
-          vehicle.Designation ??
-          '—',
+        DESIGNATION_LABELS[vehicle.Designation] ?? vehicle.Designation ?? '—',
       ],
       ['Status', status],
       ['Joining Date', this.fmtDisplayDate(vehicle.joiningDate)],
@@ -1079,10 +1080,7 @@ export class VehicleExportGenerator {
         const typeMaxW = colW[1] - colPad * 2;
         const typeText = this.clip(typeLabel, 22);
         doc.font('Helvetica-Bold').fontSize(6.5);
-        const typeTextW = Math.min(
-          doc.widthOfString(typeText) + 10,
-          typeMaxW,
-        );
+        const typeTextW = Math.min(doc.widthOfString(typeText) + 10, typeMaxW);
         doc.roundedRect(typeX, y + 6, typeTextW, 14, 7).fill(badge.bg);
         doc.fillColor(badge.fg).text(typeText, typeX + 5, y + 9, {
           width: typeTextW - 10,
@@ -1404,10 +1402,7 @@ export class VehicleExportGenerator {
     }
   }
 
-  private safeSheetName(
-    baseLabel: string,
-    workbook: ExcelJS.Workbook,
-  ): string {
+  private safeSheetName(baseLabel: string, workbook: ExcelJS.Workbook): string {
     const base = baseLabel.replace(/[\\/*?:\[\]]/g, '_').slice(0, 28);
     let name = base || 'Sheet';
     let i = 1;

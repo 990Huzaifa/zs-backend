@@ -182,11 +182,7 @@ export class PrimaryInventoryService {
       );
     }
 
-    const rows = (await qb.getRawMany()) as Array<{
-      id: string;
-      primaryCode?: string | null;
-      biltyCode?: string | null;
-    }>;
+    const rows = await qb.getRawMany();
 
     return {
       data: rows.map((row) => {
@@ -263,9 +259,7 @@ export class PrimaryInventoryService {
     const [rows, total] = await qb.getManyAndCount();
 
     return {
-      data: rows.map((row, index) =>
-        this.toListItem(row, skip + index + 1),
-      ),
+      data: rows.map((row, index) => this.toListItem(row, skip + index + 1)),
       meta: {
         total,
         page,
@@ -512,8 +506,7 @@ export class PrimaryInventoryService {
             noOfPairs: bilty.noOfPairs ?? null,
             deliveryChallanNumber: bilty.deliveryChallanNumber ?? null,
             vehicleId: bilty.vehicleId ?? null,
-            vehicleRegistrationNumber:
-              bilty.vehicleRegistrationNumber ?? null,
+            vehicleRegistrationNumber: bilty.vehicleRegistrationNumber ?? null,
             vehicle: bilty.vehicle
               ? {
                   id: bilty.vehicle.id,

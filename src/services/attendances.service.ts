@@ -43,10 +43,7 @@ import {
   SessionType,
 } from '../database/entities/hr/attendance.entity';
 import { Employee } from '../database/entities/hr/employee.entity';
-import {
-  BreakPolicy,
-  Shift,
-} from '../database/entities/hr/shift.entity';
+import { BreakPolicy, Shift } from '../database/entities/hr/shift.entity';
 import { NotificationSeverity } from '../database/entities/notification.entity';
 import { User } from '../database/entities/user.entity';
 import { ActivitiesService } from './activities.service';
@@ -72,7 +69,11 @@ export class AttendancesService {
     private readonly notificationsService: NotificationsService,
   ) {}
 
-  async manualEntry(dto: ManualAttendanceDto, actor: User, activity?: ActivityActorContext) {
+  async manualEntry(
+    dto: ManualAttendanceDto,
+    actor: User,
+    activity?: ActivityActorContext,
+  ) {
     const attendanceDate = this.normalizeDate(dto.attendanceDate);
     const employee = await this.ensureEmployee(dto.employeeId);
     if (!employee.shiftId) {
@@ -84,12 +85,22 @@ export class AttendancesService {
     const day = buildDayScheduleFromShift(attendanceDate, shift);
 
     const checkInAt = this.resolveDateTime(attendanceDate, dto.checkInAt);
-    const checkOutAt = this.resolveDateTime(attendanceDate, dto.checkOutAt, true, checkInAt);
+    const checkOutAt = this.resolveDateTime(
+      attendanceDate,
+      dto.checkOutAt,
+      true,
+      checkInAt,
+    );
     const breakOutAt = dto.breakOutAt
       ? this.resolveDateTime(attendanceDate, dto.breakOutAt)
       : null;
     const breakInAt = dto.breakInAt
-      ? this.resolveDateTime(attendanceDate, dto.breakInAt, true, breakOutAt ?? checkInAt)
+      ? this.resolveDateTime(
+          attendanceDate,
+          dto.breakInAt,
+          true,
+          breakOutAt ?? checkInAt,
+        )
       : null;
 
     if (breakOutAt && breakInAt && breakInAt <= breakOutAt) {
@@ -205,28 +216,54 @@ export class AttendancesService {
     );
 
     if (dto.notifyEmployee) {
-      await this.notifyEmployee(employee, 'Manual attendance recorded', `Your attendance for ${attendanceDate} was entered by HR.`, saved);
+      await this.notifyEmployee(
+        employee,
+        'Manual attendance recorded',
+        `Your attendance for ${attendanceDate} was entered by HR.`,
+        saved,
+      );
     }
 
     return this.findOne(saved);
   }
 
-  async checkIn(dto: PunchAttendanceDto, actor: User, activity?: ActivityActorContext) {
+  async checkIn(
+    dto: PunchAttendanceDto,
+    actor: User,
+    activity?: ActivityActorContext,
+  ) {
     return this.punch(AttendanceEventType.CHECK_IN, dto, actor, activity);
   }
 
-  async checkOut(dto: PunchAttendanceDto, actor: User, activity?: ActivityActorContext) {
+  async checkOut(
+    dto: PunchAttendanceDto,
+    actor: User,
+    activity?: ActivityActorContext,
+  ) {
     return this.punch(AttendanceEventType.CHECK_OUT, dto, actor, activity);
   }
 
-  async breakStart(dto: PunchAttendanceDto, actor: User, activity?: ActivityActorContext) {
-    return this.punch(AttendanceEventType.CHECK_OUT, {
-      ...dto,
-      reason: CheckOutReason.BREAK,
-    }, actor, activity);
+  async breakStart(
+    dto: PunchAttendanceDto,
+    actor: User,
+    activity?: ActivityActorContext,
+  ) {
+    return this.punch(
+      AttendanceEventType.CHECK_OUT,
+      {
+        ...dto,
+        reason: CheckOutReason.BREAK,
+      },
+      actor,
+      activity,
+    );
   }
 
-  async breakEnd(dto: PunchAttendanceDto, actor: User, activity?: ActivityActorContext) {
+  async breakEnd(
+    dto: PunchAttendanceDto,
+    actor: User,
+    activity?: ActivityActorContext,
+  ) {
     return this.punch(AttendanceEventType.CHECK_IN, dto, actor, activity);
   }
 
@@ -280,7 +317,9 @@ export class AttendancesService {
     if (dto.status !== undefined) {
       attendance.status = dto.status;
     }
-    attendance.notes = [attendance.notes, dto.reason].filter(Boolean).join(' | ');
+    attendance.notes = [attendance.notes, dto.reason]
+      .filter(Boolean)
+      .join(' | ');
     attendance.source = AttendanceSource.ADMIN;
 
     await this.dataSource.transaction(async (manager) => {
@@ -414,9 +453,13 @@ export class AttendancesService {
     if (!row) throw new NotFoundException('Attendance not found');
 
     await this.dataSource.transaction(async (manager) => {
-      await manager.getRepository(AttendanceSession).delete({ attendanceId: id });
+      await manager
+        .getRepository(AttendanceSession)
+        .delete({ attendanceId: id });
       await manager.getRepository(AttendanceEvent).delete({ attendanceId: id });
-      await manager.getRepository(AttendanceAdjustment).delete({ attendanceId: id });
+      await manager
+        .getRepository(AttendanceAdjustment)
+        .delete({ attendanceId: id });
       await manager.getRepository(Attendance).delete(id);
     });
 
@@ -524,7 +567,7 @@ export class AttendancesService {
     await this.dataSource.transaction(async (manager) => {
       await manager.getRepository(AttendanceEvent).save(
         manager.getRepository(AttendanceEvent).create({
-          attendanceId: attendance!.id,
+          attendanceId: attendance.id,
           type,
           reason,
           occurredAt,
@@ -537,7 +580,7 @@ export class AttendancesService {
       );
 
       const attRepo = manager.getRepository(Attendance);
-      const att = await attRepo.findOne({ where: { id: attendance!.id } });
+      const att = await attRepo.findOne({ where: { id: attendance.id } });
       if (!att) return;
 
       if (type === AttendanceEventType.CHECK_IN) {
@@ -774,7 +817,12 @@ export class AttendancesService {
     const empShift = row.employee?.shift;
     const snapShift = (
       row.policySnapshot as {
-        shift?: { id?: string; name?: string; startTime?: string; endTime?: string };
+        shift?: {
+          id?: string;
+          name?: string;
+          startTime?: string;
+          endTime?: string;
+        };
       } | null
     )?.shift;
     return {

@@ -4,9 +4,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * Make broker/transporter ownerPhone nullable (optional).
  * Converts existing empty-string placeholders to NULL.
  */
-export class BrokerTransporterOwnerPhoneNullable1790820000001
-  implements MigrationInterface
-{
+export class BrokerTransporterOwnerPhoneNullable1790820000001 implements MigrationInterface {
   name = 'BrokerTransporterOwnerPhoneNullable1790820000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

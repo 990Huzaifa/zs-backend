@@ -4,7 +4,13 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, EntityManager, Not, Repository, SelectQueryBuilder } from 'typeorm';
+import {
+  DataSource,
+  EntityManager,
+  Not,
+  Repository,
+  SelectQueryBuilder,
+} from 'typeorm';
 import {
   ChangePurchaseOrderStatusDto,
   CreatePurchaseOrderFromQuotationDto,
@@ -39,12 +45,13 @@ import {
   PurchaseOrderReceivingStatus,
   PurchaseOrderStatus,
 } from '../database/entities/maintenance/purchase-order.entity';
-import {
-  PurchaseQuotationItemType,
-} from '../database/entities/maintenance/purchase-quotation.entity';
+import { PurchaseQuotationItemType } from '../database/entities/maintenance/purchase-quotation.entity';
 import { AccountTransactionReferenceType } from '../database/entities/transaction.entity';
 import { User } from '../database/entities/user.entity';
-import { Vendor, VendorProduct } from '../database/entities/vendor/vendor.entity';
+import {
+  Vendor,
+  VendorProduct,
+} from '../database/entities/vendor/vendor.entity';
 import { ActivitiesService } from './activities.service';
 import { ChartOfAccountsService } from './chart-of-accounts.service';
 import { PurchaseQuotationsService } from './purchase-quotations.service';
@@ -55,10 +62,7 @@ const MAINTENANCE_INVENTORY_LEAF = 'Maintenance Inventory';
 /** Postable BUSINESS leaf under Expenses (5) for PO service accrual. */
 const MAINTENANCE_PURCHASE_EXPENSE_LEAF = 'Maintenance Purchases';
 
-const STATUS_TRANSITIONS: Record<
-  PurchaseOrderStatus,
-  PurchaseOrderStatus[]
-> = {
+const STATUS_TRANSITIONS: Record<PurchaseOrderStatus, PurchaseOrderStatus[]> = {
   [PurchaseOrderStatus.DRAFT]: [
     PurchaseOrderStatus.PENDING_APPROVAL,
     PurchaseOrderStatus.CANCELLED,
@@ -368,9 +372,7 @@ export class PurchaseOrdersService {
     }
 
     if (next === PurchaseOrderStatus.CANCELLED) {
-      if (
-        po.receivingStatus !== PurchaseOrderReceivingStatus.NOT_RECEIVED
-      ) {
+      if (po.receivingStatus !== PurchaseOrderReceivingStatus.NOT_RECEIVED) {
         throw new BadRequestException(
           'Cannot cancel a purchase order that has already received goods',
         );
@@ -748,10 +750,7 @@ export class PurchaseOrdersService {
       .setParameter('rejected', PurchaseOrderStatus.REJECTED)
       .setParameter('cancelled', PurchaseOrderStatus.CANCELLED)
       .setParameter('notReceived', PurchaseOrderReceivingStatus.NOT_RECEIVED)
-      .setParameter(
-        'partial',
-        PurchaseOrderReceivingStatus.PARTIALLY_RECEIVED,
-      )
+      .setParameter('partial', PurchaseOrderReceivingStatus.PARTIALLY_RECEIVED)
       .setParameter('received', PurchaseOrderReceivingStatus.RECEIVED);
 
     const raw = await qb.getRawOne<Record<string, string>>();
@@ -907,19 +906,18 @@ export class PurchaseOrdersService {
       return;
     }
 
-    const { inventoryAmount, expenseAmount } =
-      this.splitPurchaseOrderAccrual(po, grandTotal);
+    const { inventoryAmount, expenseAmount } = this.splitPurchaseOrderAccrual(
+      po,
+      grandTotal,
+    );
 
     const partyAcc = await this.resolveVendorPartyAccount(po.vendorId, manager);
     const date = po.orderDate;
-    const desc =
-      po.remarks?.trim() ||
-      `Purchase order ${po.purchaseOrderNo}`;
+    const desc = po.remarks?.trim() || `Purchase order ${po.purchaseOrderNo}`;
 
     if (inventoryAmount > 0) {
-      const inventoryAcc = await this.resolveMaintenanceInventoryAccount(
-        manager,
-      );
+      const inventoryAcc =
+        await this.resolveMaintenanceInventoryAccount(manager);
       await this.transactionsService.postEntry(
         {
           chartOfAccountId: inventoryAcc.id,
@@ -936,9 +934,8 @@ export class PurchaseOrdersService {
     }
 
     if (expenseAmount > 0) {
-      const expenseAcc = await this.resolveMaintenancePurchaseExpenseAccount(
-        manager,
-      );
+      const expenseAcc =
+        await this.resolveMaintenancePurchaseExpenseAccount(manager);
       await this.transactionsService.postEntry(
         {
           chartOfAccountId: expenseAcc.id,
@@ -1035,8 +1032,7 @@ export class PurchaseOrdersService {
       throw new BadRequestException('Vendor not found');
     }
 
-    const displayName =
-      vendor.vendorName?.trim() || vendor.ownerName.trim();
+    const displayName = vendor.vendorName?.trim() || vendor.ownerName.trim();
 
     return this.chartOfAccountsService.syncLinkedLeafName(
       COA_PARENT_CODES.VENDOR_PAYABLES,
@@ -1098,7 +1094,7 @@ export class PurchaseOrdersService {
       throw new BadRequestException('unitPrice must be >= 0');
     }
 
-    let productId: string | null = item.productId ?? null;
+    const productId: string | null = item.productId ?? null;
     if (productId) {
       const product = await this.productRepo.findOne({
         where: { id: productId },

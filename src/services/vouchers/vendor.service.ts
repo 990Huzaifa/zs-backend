@@ -4,7 +4,13 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, EntityManager, In, Repository, SelectQueryBuilder } from 'typeorm';
+import {
+  DataSource,
+  EntityManager,
+  In,
+  Repository,
+  SelectQueryBuilder,
+} from 'typeorm';
 import {
   ChangeVendorVoucherStatusDto,
   CreateVendorVoucherBatchDto,
@@ -633,8 +639,7 @@ export class VendorVouchersService {
       throw new BadRequestException('Vendor not found');
     }
 
-    const displayName =
-      vendor.vendorName?.trim() || vendor.ownerName.trim();
+    const displayName = vendor.vendorName?.trim() || vendor.ownerName.trim();
 
     return this.chartOfAccountsService.syncLinkedLeafName(
       COA_PARENT_CODES.VENDOR_PAYABLES,
@@ -645,10 +650,7 @@ export class VendorVouchersService {
     );
   }
 
-  private assertStatusTransition(
-    current: VoucherStatus,
-    next: VoucherStatus,
-  ) {
+  private assertStatusTransition(current: VoucherStatus, next: VoucherStatus) {
     if (current === next) {
       throw new BadRequestException(`Voucher is already ${current}`);
     }
@@ -660,10 +662,7 @@ export class VendorVouchersService {
         'Paid vouchers cannot change status (ledger already posted)',
       );
     }
-    if (
-      next !== VoucherStatus.PAID &&
-      next !== VoucherStatus.CANCELLED
-    ) {
+    if (next !== VoucherStatus.PAID && next !== VoucherStatus.CANCELLED) {
       throw new BadRequestException(
         'Pending vouchers can only move to PAID or CANCELLED',
       );

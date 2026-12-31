@@ -62,9 +62,7 @@ export function clientPayableParentCode(category: ClientCategory): string {
     (t) => t.accountKind === ChartOfAccountKind.PARTY_PAYABLE,
   );
   if (!payable) {
-    throw new Error(
-      `Client category ${category} has no payable parent code`,
-    );
+    throw new Error(`Client category ${category} has no payable parent code`);
   }
   return payable.parentCode;
 }

@@ -21,9 +21,11 @@ import {
   CreateVendorBankDto,
   CreateVendorContactDto,
   CreateVendorDto,
+  CreateVendorLocationDto,
   UpdateVendorBankDto,
   UpdateVendorContactDto,
   UpdateVendorDto,
+  UpdateVendorLocationDto,
   VendorListQueryDto,
 } from '../auth/dto/vendor.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -83,11 +85,7 @@ export class VendorsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateVendorDto,
   ) {
-    return this.vendorsService.update(
-      id,
-      dto,
-      buildActivityContext(user, req),
-    );
+    return this.vendorsService.update(id, dto, buildActivityContext(user, req));
   }
 
   @Patch(':id/status')
@@ -101,6 +99,70 @@ export class VendorsController {
     return this.vendorsService.changeStatus(
       id,
       dto,
+      buildActivityContext(user, req),
+    );
+  }
+
+  // ── Locations ──
+
+  @Get(':id/locations')
+  @RequirePermissions('VIEW_VENDOR')
+  listLocations(@Param('id', ParseUUIDPipe) id: string) {
+    return this.vendorsService.listLocations(id);
+  }
+
+  @Get(':id/locations/:locationId')
+  @RequirePermissions('VIEW_VENDOR')
+  findLocation(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('locationId', ParseUUIDPipe) locationId: string,
+  ) {
+    return this.vendorsService.findLocation(id, locationId);
+  }
+
+  @Post(':id/locations')
+  @RequirePermissions('UPDATE_VENDOR')
+  createLocation(
+    @CurrentUser() user: User,
+    @Req() req: Request,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CreateVendorLocationDto,
+  ) {
+    return this.vendorsService.createLocation(
+      id,
+      dto,
+      buildActivityContext(user, req),
+    );
+  }
+
+  @Put(':id/locations/:locationId')
+  @RequirePermissions('UPDATE_VENDOR')
+  updateLocation(
+    @CurrentUser() user: User,
+    @Req() req: Request,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('locationId', ParseUUIDPipe) locationId: string,
+    @Body() dto: UpdateVendorLocationDto,
+  ) {
+    return this.vendorsService.updateLocation(
+      id,
+      locationId,
+      dto,
+      buildActivityContext(user, req),
+    );
+  }
+
+  @Delete(':id/locations/:locationId')
+  @RequirePermissions('UPDATE_VENDOR')
+  removeLocation(
+    @CurrentUser() user: User,
+    @Req() req: Request,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('locationId', ParseUUIDPipe) locationId: string,
+  ) {
+    return this.vendorsService.removeLocation(
+      id,
+      locationId,
       buildActivityContext(user, req),
     );
   }

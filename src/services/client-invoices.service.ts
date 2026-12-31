@@ -40,9 +40,7 @@ import {
   ClientInvoiceStatus,
 } from '../database/entities/client-invoice.entity';
 import { TaxRule, TaxRuleStatus } from '../database/entities/tax-rule.entity';
-import {
-  AccountTransactionReferenceType,
-} from '../database/entities/transaction.entity';
+import { AccountTransactionReferenceType } from '../database/entities/transaction.entity';
 import { Trip } from '../database/entities/trip.entity';
 import { ActivitiesService } from './activities.service';
 import { ChartOfAccountsService } from './chart-of-accounts.service';
@@ -290,7 +288,7 @@ export class ClientInvoicesService {
     } else {
       const nextClient = clientChanged
         ? await this.ensureClient(dto.clientId!)
-        : invoice.client ?? (await this.ensureClient(invoice.clientId));
+        : (invoice.client ?? (await this.ensureClient(invoice.clientId)));
 
       if (dto.clientId !== undefined) invoice.clientId = dto.clientId;
       if (dto.invoiceDate !== undefined) {
@@ -586,7 +584,7 @@ export class ClientInvoicesService {
     const saleTaxIds = (client.saleTaxTypes ?? []).map((t) => t.id);
     const soleWithheldPercent =
       saleTaxIds.length === 1 && heldBySaleTaxId.size === 1
-        ? this.roundRate([...heldBySaleTaxId.values()][0]!)
+        ? this.roundRate([...heldBySaleTaxId.values()][0])
         : null;
 
     return items.map((item, i) => {
@@ -688,14 +686,10 @@ export class ClientInvoicesService {
       throw new BadRequestException(`Invoice is already ${current}`);
     }
     if (current === ClientInvoiceStatus.CANCELLED) {
-      throw new BadRequestException(
-        'Cancelled invoices cannot change status',
-      );
+      throw new BadRequestException('Cancelled invoices cannot change status');
     }
     if (current === ClientInvoiceStatus.RECEIVED) {
-      throw new BadRequestException(
-        'Received invoices cannot change status',
-      );
+      throw new BadRequestException('Received invoices cannot change status');
     }
     if (next === ClientInvoiceStatus.RECEIVED) {
       throw new BadRequestException(
@@ -748,8 +742,7 @@ export class ClientInvoicesService {
       Number(invoice.saleTaxWithheldAmount ?? 0),
     );
     const receivable = this.roundRupee(
-      Number(invoice.netAmount) ||
-        freight + salesTax - incomeWht - stWithheld,
+      Number(invoice.netAmount) || freight + salesTax - incomeWht - stWithheld,
     );
     const whtAmount = this.roundRupee(incomeWht);
     const taxAmount = this.roundRupee(salesTax);
@@ -778,8 +771,7 @@ export class ClientInvoicesService {
 
     const date = invoice.invoiceDate;
     const desc =
-      invoice.note?.trim() ||
-      `Client invoice ${invoice.invoiceNumber}`;
+      invoice.note?.trim() || `Client invoice ${invoice.invoiceNumber}`;
 
     if (receivable > 0) {
       await this.transactionsService.postEntry(
@@ -876,9 +868,7 @@ export class ClientInvoicesService {
     code: string,
     manager?: EntityManager,
   ): Promise<ChartOfAccount> {
-    const repo = manager
-      ? manager.getRepository(ChartOfAccount)
-      : this.coaRepo;
+    const repo = manager ? manager.getRepository(ChartOfAccount) : this.coaRepo;
     const account = await repo.findOne({ where: { code } });
     if (!account) {
       throw new BadRequestException(
@@ -886,9 +876,7 @@ export class ClientInvoicesService {
       );
     }
     if (!account.isPostable) {
-      throw new BadRequestException(
-        `System account ${code} is not postable`,
-      );
+      throw new BadRequestException(`System account ${code} is not postable`);
     }
     return account;
   }
@@ -927,9 +915,7 @@ export class ClientInvoicesService {
     return invoice;
   }
 
-  private async findByCodeOrIdOrFail(
-    codeOrId: string,
-  ): Promise<ClientInvoice> {
+  private async findByCodeOrIdOrFail(codeOrId: string): Promise<ClientInvoice> {
     const key = codeOrId.trim();
     if (!key) {
       throw new NotFoundException('Client invoice not found');
@@ -1055,9 +1041,7 @@ export class ClientInvoicesService {
       saleTaxWithheldPercent: this.formatWithheldRate(
         item.saleTaxWithheldPercent ?? 0,
       ),
-      saleTaxWithheldAmount: this.formatMoney(
-        item.saleTaxWithheldAmount ?? 0,
-      ),
+      saleTaxWithheldAmount: this.formatMoney(item.saleTaxWithheldAmount ?? 0),
       withholdingTaxRuleId: item.withholdingTaxRuleId,
       withholdingTaxRate: this.formatRate(item.withholdingTaxRate),
       withholdingTaxAmount: this.formatMoney(item.withholdingTaxAmount),
@@ -1132,10 +1116,7 @@ export class ClientInvoicesService {
     return this.roundMoney(grossedUp - amount);
   }
 
-  private computeSaleTaxWithheldAmount(
-    salesTax: number,
-    pct: number,
-  ): number {
+  private computeSaleTaxWithheldAmount(salesTax: number, pct: number): number {
     return this.roundMoney(salesTax * ((Number(pct) || 0) / 100));
   }
 

@@ -8,7 +8,14 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { randomUUID } from 'crypto';
-import { DataSource, EntityManager, In, Not, Repository, SelectQueryBuilder } from 'typeorm';
+import {
+  DataSource,
+  EntityManager,
+  In,
+  Not,
+  Repository,
+  SelectQueryBuilder,
+} from 'typeorm';
 import {
   ChangeTripAuditStatusDto,
   ChangeTripDocStatusDto,
@@ -31,6 +38,10 @@ import {
 import { ActivityActorContext } from '../common/activity/activity-context';
 import { S3Service } from '../common/s3/s3.service';
 import {
+  formatCompactMoney,
+  formatCompactQty,
+} from '../common/utils/ledger-description.util';
+import {
   nextSerialCode,
   TRIP_CODE_PAD,
   TRIP_CODE_PREFIX,
@@ -47,7 +58,10 @@ import {
   ActivityModule,
 } from '../database/entities/activity.entity';
 import { Bilty } from '../database/entities/bilty.entity';
-import { ChartOfAccount, ChartOfAccountKind } from '../database/entities/chart-of-account.entity';
+import {
+  ChartOfAccount,
+  ChartOfAccountKind,
+} from '../database/entities/chart-of-account.entity';
 import { Client, ClientRate } from '../database/entities/client.entity';
 import {
   Trip,
@@ -72,7 +86,10 @@ import {
   Vehicle,
   VehicleTypeMeasurement,
 } from '../database/entities/vehicle.entity';
-import { Vendor, VendorProduct } from '../database/entities/vendor/vendor.entity';
+import {
+  Vendor,
+  VendorProduct,
+} from '../database/entities/vendor/vendor.entity';
 import { COA_PARENT_CODES } from '../database/chart-of-accounts/constants/coa-parent-codes';
 import { ActivitiesService } from './activities.service';
 import { ChartOfAccountsService } from './chart-of-accounts.service';
@@ -290,9 +307,7 @@ export class TripsService {
     for (const trip of data) {
       this.attachBiltySummaries(trip);
       Object.assign(trip, {
-        totalExpenseAmount: this.formatMoney(
-          totalsByTripId.get(trip.id) ?? 0,
-        ),
+        totalExpenseAmount: this.formatMoney(totalsByTripId.get(trip.id) ?? 0),
       });
     }
 
@@ -478,8 +493,7 @@ export class TripsService {
     const replaceTripDrivers =
       dto.drivers !== undefined || dto.driverIds !== undefined;
     let tripDrivers:
-      | Awaited<ReturnType<TripDriversService['ensureDrivers']>>
-      | undefined;
+      Awaited<ReturnType<TripDriversService['ensureDrivers']>> | undefined;
     if (replaceTripDrivers) {
       tripDrivers = await this.tripDriversService.ensureDrivers({
         driverIds: dto.driverIds,
@@ -536,11 +550,7 @@ export class TripsService {
       await manager.save(trip);
 
       if (replaceTripDrivers && tripDrivers) {
-        await this.tripDriversService.replaceDrivers(
-          manager,
-          id,
-          tripDrivers,
-        );
+        await this.tripDriversService.replaceDrivers(manager, id, tripDrivers);
       }
       if (dto.upcountryLoads !== undefined) {
         await this.replaceUpcountryLoads(manager, id, dto.upcountryLoads);
@@ -601,7 +611,11 @@ export class TripsService {
     trip.status = dto.status;
 
     if (dto.status === TripStatus.COMPLETED) {
-      if (completedAt !== undefined && completedAt !== null && completedAt !== '') {
+      if (
+        completedAt !== undefined &&
+        completedAt !== null &&
+        completedAt !== ''
+      ) {
         trip.completedAt = completedAt.slice(0, 10) as unknown as Date;
       }
     } else {
@@ -656,7 +670,7 @@ export class TripsService {
     }
 
     if (hasLoadType && hasLoadId) {
-      await this.ensureTripLoad(id, loadType!, loadId!);
+      await this.ensureTripLoad(id, loadType, loadId);
     }
 
     const docs: TripDocument[] = [];
@@ -672,8 +686,8 @@ export class TripsService {
       docs.push(
         this.tripDocumentRepo.create({
           tripId: id,
-          loadType: hasLoadType ? loadType! : null,
-          loadId: hasLoadId ? loadId! : null,
+          loadType: hasLoadType ? loadType : null,
+          loadId: hasLoadId ? loadId : null,
           name: file.originalname?.trim() || null,
           file: key,
         }),
@@ -714,9 +728,7 @@ export class TripsService {
         where: { id: loadId, tripId },
       });
       if (!ok) {
-        throw new BadRequestException(
-          'Upcountry load not found on this trip',
-        );
+        throw new BadRequestException('Upcountry load not found on this trip');
       }
       return;
     }
@@ -860,9 +872,7 @@ export class TripsService {
         metadata: {
           tripId,
           remainingDocuments: remaining,
-          ...(remaining === 0
-            ? { docStatus: TripDocStatus.PENDING }
-            : {}),
+          ...(remaining === 0 ? { docStatus: TripDocStatus.PENDING } : {}),
         },
       },
       activity,
@@ -1272,7 +1282,7 @@ export class TripsService {
             manager,
             trip,
             expenseId,
-            dto as UpdateTripOfficeExpenseDto,
+            dto,
             activity?.actor,
           );
           break;
@@ -1281,7 +1291,7 @@ export class TripsService {
             manager,
             trip,
             expenseId,
-            dto as UpdateTripPumpExpenseDto,
+            dto,
             activity?.actor,
           );
           break;
@@ -1292,7 +1302,7 @@ export class TripsService {
             'mtag',
             TripMtagExpense,
             expenseId,
-            dto as UpdateTripAssetExpenseDto,
+            dto,
             activity?.actor,
           );
           break;
@@ -1303,7 +1313,7 @@ export class TripsService {
             'maintenace',
             TripMaintenaceExpense,
             expenseId,
-            dto as UpdateTripAssetExpenseDto,
+            dto,
             activity?.actor,
           );
           break;
@@ -1314,7 +1324,7 @@ export class TripsService {
             'other',
             TripOtherExpense,
             expenseId,
-            dto as UpdateTripAssetExpenseDto,
+            dto,
             activity?.actor,
           );
           break;
@@ -1426,9 +1436,7 @@ export class TripsService {
     const isPaid = row.status === TripExpenseStatus.PAID;
 
     if (isPaid && dto.assetAccountId !== undefined) {
-      throw new BadRequestException(
-        'Cannot change account on a paid expense',
-      );
+      throw new BadRequestException('Cannot change account on a paid expense');
     }
 
     if (dto.assetAccountId !== undefined) {
@@ -1485,7 +1493,10 @@ export class TripsService {
     this.assertCanEditExpense('pump', row.status, actor);
     const isPaid = row.status === TripExpenseStatus.PAID;
 
-    if (isPaid && (dto.vendorId !== undefined || dto.vendorProductId !== undefined)) {
+    if (
+      isPaid &&
+      (dto.vendorId !== undefined || dto.vendorProductId !== undefined)
+    ) {
       throw new BadRequestException(
         'Cannot change vendor/product on a paid expense',
       );
@@ -1549,7 +1560,6 @@ export class TripsService {
           description: row.description,
           cashAmount: Number(row.cashAmount) || 0,
           fuelAmount: Number(row.amount) || 0,
-          rate: Number(row.rate) || 0,
           quantity: Number(row.quantity) || 0,
           slipNumber: row.slipNumber,
         }),
@@ -1578,9 +1588,7 @@ export class TripsService {
     const isPaid = row.status === TripExpenseStatus.PAID;
 
     if (isPaid && dto.assetAccountId !== undefined) {
-      throw new BadRequestException(
-        'Cannot change account on a paid expense',
-      );
+      throw new BadRequestException('Cannot change account on a paid expense');
     }
 
     if (dto.assetAccountId !== undefined) {
@@ -1671,7 +1679,6 @@ export class TripsService {
             description: row.description,
             cashAmount: Number(row.cashAmount) || 0,
             fuelAmount: Number(row.amount) || 0,
-            rate: Number(row.rate) || 0,
             quantity: Number(row.quantity) || 0,
             slipNumber: row.slipNumber,
           }),
@@ -1828,9 +1835,7 @@ export class TripsService {
       load.loadingDate = this.toOptionalDateOnly(dto.loadingDate);
     }
     if (dto.offLoadingDateTime !== undefined) {
-      load.offLoadingDateTime = this.toOptionalDateTime(
-        dto.offLoadingDateTime,
-      );
+      load.offLoadingDateTime = this.toOptionalDateTime(dto.offLoadingDateTime);
     }
     if (dto.productDescription !== undefined) {
       load.productDescription = this.nullableTrim(dto.productDescription);
@@ -1950,9 +1955,7 @@ export class TripsService {
     }
   }
 
-  private baseListQuery(
-    query: TripListQueryDto,
-  ): SelectQueryBuilder<Trip> {
+  private baseListQuery(query: TripListQueryDto): SelectQueryBuilder<Trip> {
     const qb = this.tripRepo
       .createQueryBuilder('trip')
       .leftJoinAndSelect('trip.vehicle', 'vehicle')
@@ -2060,9 +2063,7 @@ export class TripsService {
    * - cartonCount ← bilty.noOfPackages
    * - netWeight ← bilty.totalWeight
    */
-  private enrichLoadsFromBilty(
-    loads?: Array<{ bilty?: Bilty | null }> | null,
-  ) {
+  private enrichLoadsFromBilty(loads?: Array<{ bilty?: Bilty | null }> | null) {
     for (const load of loads ?? []) {
       Object.assign(load, {
         cartonCount: this.packagesToCartonCount(load.bilty?.noOfPackages),
@@ -2071,9 +2072,7 @@ export class TripsService {
     }
   }
 
-  private packagesToCartonCount(
-    value?: string | null,
-  ): number | null {
+  private packagesToCartonCount(value?: string | null): number | null {
     if (value == null) return null;
     const trimmed = String(value).trim();
     if (!trimmed) return null;
@@ -2118,9 +2117,7 @@ export class TripsService {
     }
 
     return {
-      estimatedHours: Number.isFinite(estimatedHours as number)
-        ? (estimatedHours as number)
-        : null,
+      estimatedHours: Number.isFinite(estimatedHours) ? estimatedHours : null,
       actualHours,
       lateHours,
     };
@@ -2549,9 +2546,7 @@ export class TripsService {
     return '';
   }
 
-  private normalizeProofImages(
-    keys?: string[] | null,
-  ): string[] | null {
+  private normalizeProofImages(keys?: string[] | null): string[] | null {
     if (keys === undefined || keys === null) return null;
     const cleaned = keys.map((k) => k.trim()).filter(Boolean);
     return cleaned.length ? cleaned : null;
@@ -2846,7 +2841,6 @@ export class TripsService {
     description?: string | null;
     cashAmount?: number;
     fuelAmount?: number;
-    rate?: number;
     quantity?: number;
     slipNumber?: string | null;
   }): string {
@@ -2854,7 +2848,9 @@ export class TripsService {
     const voucher = input.voucherNumber?.trim();
     if (voucher) parts.push(voucher);
     parts.push(input.tripCode);
-    parts.push(EXPENSE_KIND_LABEL[input.kind]);
+    if (input.kind !== 'pump') {
+      parts.push(EXPENSE_KIND_LABEL[input.kind]);
+    }
 
     const lable = input.lable?.trim();
     if (lable) parts.push(lable);
@@ -2866,19 +2862,20 @@ export class TripsService {
       const cash = Number(input.cashAmount) || 0;
       const fuel = Number(input.fuelAmount) || 0;
       const qty = Number(input.quantity) || 0;
-      const rate = Number(input.rate) || 0;
       if (cash > 0) {
-        parts.push(`PUMP CASH ${this.formatMoney(cash)}`);
+        parts.push(`PUMP CASH ${formatCompactMoney(cash)}`);
       }
       if (fuel > 0 || qty > 0) {
-        parts.push(`FUEL Rate ${this.formatMoney(rate)}`);
-        parts.push(`FUEL ${this.formatQty(qty)} LTR`);
+        parts.push(`FUEL ${formatCompactQty(qty)} LTR`);
       }
       const slip = input.slipNumber?.trim();
       if (slip) parts.push(`Slip ${slip}`);
     }
 
     if (parts.length <= 2) {
+      if (input.kind === 'pump') {
+        return parts.join(' | ') || input.tripCode;
+      }
       return `${input.tripCode} | ${EXPENSE_KIND_LABEL[input.kind]} expense`;
     }
     return parts.join(' | ');
@@ -2954,8 +2951,7 @@ export class TripsService {
       throw new BadRequestException(`Vendor not found: ${vendorId}`);
     }
 
-    const displayName =
-      vendor.vendorName?.trim() || vendor.ownerName.trim();
+    const displayName = vendor.vendorName?.trim() || vendor.ownerName.trim();
 
     const account = await this.chartOfAccountsService.syncLinkedLeafName(
       COA_PARENT_CODES.VENDOR_PAYABLES,
@@ -2970,9 +2966,7 @@ export class TripsService {
   private async ensureAccount(accountId: string) {
     const exists = await this.accountRepo.exist({ where: { id: accountId } });
     if (!exists) {
-      throw new BadRequestException(
-        `Chart of account not found: ${accountId}`,
-      );
+      throw new BadRequestException(`Chart of account not found: ${accountId}`);
     }
   }
 
@@ -3100,9 +3094,7 @@ export class TripsService {
       .set({ tripId: null, deliveryChallanNumber: null })
       .where('tripId = :tripId', { tripId })
       .andWhere(
-        activeBiltyIds.length
-          ? 'id NOT IN (:...activeBiltyIds)'
-          : '1=1',
+        activeBiltyIds.length ? 'id NOT IN (:...activeBiltyIds)' : '1=1',
         { activeBiltyIds },
       )
       .execute();
@@ -3146,9 +3138,7 @@ export class TripsService {
       select: ['id', 'proofImages'],
     });
     await manager.delete(TripOfficeExpense, { tripId });
-    await this.deleteS3Keys(
-      existing.flatMap((row) => row.proofImages ?? []),
-    );
+    await this.deleteS3Keys(existing.flatMap((row) => row.proofImages ?? []));
     if (!items.length) return;
 
     let lastCode: string | null = null;
@@ -3187,9 +3177,7 @@ export class TripsService {
       select: ['id', 'proofImages'],
     });
     await manager.delete(TripPumpExpense, { tripId });
-    await this.deleteS3Keys(
-      existing.flatMap((row) => row.proofImages ?? []),
-    );
+    await this.deleteS3Keys(existing.flatMap((row) => row.proofImages ?? []));
     if (!items.length) return;
 
     let lastCode: string | null = null;
@@ -3217,8 +3205,7 @@ export class TripsService {
           amount: this.formatMoney(item.amount ?? 0),
           cashAmount: this.formatMoney(item.cashAmount ?? 0),
           totalAmount: this.formatMoney(
-            item.totalAmount ??
-              (item.amount ?? 0) + (item.cashAmount ?? 0),
+            item.totalAmount ?? (item.amount ?? 0) + (item.cashAmount ?? 0),
           ),
           expenseDate: item.expenseDate.slice(0, 10) as unknown as Date,
           lable: this.nullableTrim(item.lable),
@@ -3241,9 +3228,7 @@ export class TripsService {
       select: ['id', 'proofImages'],
     });
     await manager.delete(TripMtagExpense, { tripId });
-    await this.deleteS3Keys(
-      existing.flatMap((row) => row.proofImages ?? []),
-    );
+    await this.deleteS3Keys(existing.flatMap((row) => row.proofImages ?? []));
     if (!items.length) return;
 
     let lastCode: string | null = null;
@@ -3281,9 +3266,7 @@ export class TripsService {
       select: ['id', 'proofImages'],
     });
     await manager.delete(TripMaintenaceExpense, { tripId });
-    await this.deleteS3Keys(
-      existing.flatMap((row) => row.proofImages ?? []),
-    );
+    await this.deleteS3Keys(existing.flatMap((row) => row.proofImages ?? []));
     if (!items.length) return;
 
     let lastCode: string | null = null;
@@ -3321,9 +3304,7 @@ export class TripsService {
       select: ['id', 'proofImages'],
     });
     await manager.delete(TripOtherExpense, { tripId });
-    await this.deleteS3Keys(
-      existing.flatMap((row) => row.proofImages ?? []),
-    );
+    await this.deleteS3Keys(existing.flatMap((row) => row.proofImages ?? []));
     if (!items.length) return;
 
     let lastCode: string | null = null;

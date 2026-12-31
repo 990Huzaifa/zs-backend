@@ -3,9 +3,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
 /**
  * Drop inventory_logs.arrivalDate — no longer used on stock entry / inventory log.
  */
-export class InventoryLogDropArrivalDate1791470000001
-  implements MigrationInterface
-{
+export class InventoryLogDropArrivalDate1791470000001 implements MigrationInterface {
   name = 'InventoryLogDropArrivalDate1791470000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

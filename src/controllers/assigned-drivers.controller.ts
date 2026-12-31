@@ -55,11 +55,7 @@ export class AssignedDriversController {
   }
 
   @Get('by-vehicle/:vehicleId')
-  @RequirePermissions(
-    'LIST_ASSIGNED_DRIVER',
-    'LIST_VEHICLE',
-    'VIEW_VEHICLE',
-  )
+  @RequirePermissions('LIST_ASSIGNED_DRIVER', 'LIST_VEHICLE', 'VIEW_VEHICLE')
   findByVehicle(
     @Param('vehicleId', ParseUUIDPipe) vehicleId: string,
     @Query('status') status?: AssignedDriverStatus,
@@ -68,11 +64,7 @@ export class AssignedDriversController {
   }
 
   @Get('by-driver/:driverId')
-  @RequirePermissions(
-    'LIST_ASSIGNED_DRIVER',
-    'LIST_DRIVER',
-    'VIEW_DRIVER',
-  )
+  @RequirePermissions('LIST_ASSIGNED_DRIVER', 'LIST_DRIVER', 'VIEW_DRIVER')
   findByDriver(
     @Param('driverId', ParseUUIDPipe) driverId: string,
     @Query('status') status?: AssignedDriverStatus,

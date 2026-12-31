@@ -3,9 +3,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
 /**
  * Drop netWeight from trip UC/DC loads — use bilty.totalWeight instead.
  */
-export class TripLoadDropNetWeight1791510000001
-  implements MigrationInterface
-{
+export class TripLoadDropNetWeight1791510000001 implements MigrationInterface {
   name = 'TripLoadDropNetWeight1791510000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

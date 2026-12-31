@@ -37,10 +37,7 @@ export class DepartmentsController {
     @Req() req: Request,
     @Body() dto: CreateDepartmentDto,
   ) {
-    return this.departmentsService.create(
-      dto,
-      buildActivityContext(user, req),
-    );
+    return this.departmentsService.create(dto, buildActivityContext(user, req));
   }
 
   @Get()
@@ -77,9 +74,6 @@ export class DepartmentsController {
     @Req() req: Request,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    return this.departmentsService.remove(
-      id,
-      buildActivityContext(user, req),
-    );
+    return this.departmentsService.remove(id, buildActivityContext(user, req));
   }
 }

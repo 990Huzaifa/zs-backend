@@ -60,11 +60,7 @@ export class ShiftsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateShiftDto,
   ) {
-    return this.shiftsService.update(
-      id,
-      dto,
-      buildActivityContext(user, req),
-    );
+    return this.shiftsService.update(id, dto, buildActivityContext(user, req));
   }
 
   @Delete(':id')

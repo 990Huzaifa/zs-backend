@@ -87,9 +87,7 @@ export class BiltyFreights1790390000001 implements MigrationInterface {
       `ALTER TABLE "bilty_freights" DROP CONSTRAINT "FK_bilty_freights_biltyId"`,
     );
     await queryRunner.query(`DROP TABLE "bilty_freights"`);
-    await queryRunner.query(
-      `DROP TYPE "public"."bilty_freights_status_enum"`,
-    );
+    await queryRunner.query(`DROP TYPE "public"."bilty_freights_status_enum"`);
     await queryRunner.query(
       `DROP TYPE "public"."bilty_freights_paymentmethod_enum"`,
     );

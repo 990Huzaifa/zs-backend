@@ -15,10 +15,7 @@ import {
   UpdatePayPeriodDto,
 } from '../auth/dto/hr.dto';
 import { ActivityActorContext } from '../common/activity/activity-context';
-import {
-  countInclusiveDays,
-  parseIsoDate,
-} from '../common/utils/payroll.util';
+import { countInclusiveDays, parseIsoDate } from '../common/utils/payroll.util';
 import {
   ActivityAction,
   ActivityModule,
@@ -324,19 +321,11 @@ export class PayPeriodsService implements OnModuleInit {
   }
 
   async lock(id: string, activity?: ActivityActorContext) {
-    return this.update(
-      id,
-      { status: PayPeriodStatus.LOCKED },
-      activity,
-    );
+    return this.update(id, { status: PayPeriodStatus.LOCKED }, activity);
   }
 
   async close(id: string, activity?: ActivityActorContext) {
-    return this.update(
-      id,
-      { status: PayPeriodStatus.CLOSED },
-      activity,
-    );
+    return this.update(id, { status: PayPeriodStatus.CLOSED }, activity);
   }
 
   async remove(id: string, activity?: ActivityActorContext) {
@@ -365,10 +354,12 @@ export class PayPeriodsService implements OnModuleInit {
     return { message: 'Pay period deleted' };
   }
 
-  async listUtility(opts: {
-    search?: string;
-    status?: PayPeriodStatus;
-  } = {}) {
+  async listUtility(
+    opts: {
+      search?: string;
+      status?: PayPeriodStatus;
+    } = {},
+  ) {
     const qb = this.periodRepo
       .createQueryBuilder('period')
       .orderBy('period.startDate', 'DESC');
@@ -411,10 +402,7 @@ export class PayPeriodsService implements OnModuleInit {
   ) {
     if (current === next) return;
     const allowed: Record<PayPeriodStatus, PayPeriodStatus[]> = {
-      [PayPeriodStatus.OPEN]: [
-        PayPeriodStatus.LOCKED,
-        PayPeriodStatus.CLOSED,
-      ],
+      [PayPeriodStatus.OPEN]: [PayPeriodStatus.LOCKED, PayPeriodStatus.CLOSED],
       [PayPeriodStatus.LOCKED]: [PayPeriodStatus.CLOSED],
       [PayPeriodStatus.CLOSED]: [],
     };

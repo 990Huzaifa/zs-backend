@@ -1,9 +1,7 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
 /** trip_downcountry_loads.fromDetails — same as upcountry. */
-export class TripDowncountryLoadFromDetails1791200000001
-  implements MigrationInterface
-{
+export class TripDowncountryLoadFromDetails1791200000001 implements MigrationInterface {
   name = 'TripDowncountryLoadFromDetails1791200000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

@@ -36,12 +36,8 @@ export class TransporterExpand1790300000001 implements MigrationInterface {
     await queryRunner.query(
       `ALTER TABLE "transporters" ADD "lng" character varying(255)`,
     );
-    await queryRunner.query(
-      `ALTER TABLE "transporters" ADD "stateId" integer`,
-    );
-    await queryRunner.query(
-      `ALTER TABLE "transporters" ADD "cityId" integer`,
-    );
+    await queryRunner.query(`ALTER TABLE "transporters" ADD "stateId" integer`);
+    await queryRunner.query(`ALTER TABLE "transporters" ADD "cityId" integer`);
     await queryRunner.query(
       `ALTER TABLE "transporters" ADD "zipCode" character varying`,
     );
@@ -140,26 +136,14 @@ export class TransporterExpand1790300000001 implements MigrationInterface {
       `ALTER TABLE "transporters" DROP CONSTRAINT "FK_transporters_stateId"`,
     );
 
-    await queryRunner.query(
-      `ALTER TABLE "transporters" DROP COLUMN "status"`,
-    );
-    await queryRunner.query(
-      `ALTER TABLE "transporters" DROP COLUMN "avatar"`,
-    );
-    await queryRunner.query(
-      `ALTER TABLE "transporters" DROP COLUMN "zipCode"`,
-    );
-    await queryRunner.query(
-      `ALTER TABLE "transporters" DROP COLUMN "cityId"`,
-    );
-    await queryRunner.query(
-      `ALTER TABLE "transporters" DROP COLUMN "stateId"`,
-    );
+    await queryRunner.query(`ALTER TABLE "transporters" DROP COLUMN "status"`);
+    await queryRunner.query(`ALTER TABLE "transporters" DROP COLUMN "avatar"`);
+    await queryRunner.query(`ALTER TABLE "transporters" DROP COLUMN "zipCode"`);
+    await queryRunner.query(`ALTER TABLE "transporters" DROP COLUMN "cityId"`);
+    await queryRunner.query(`ALTER TABLE "transporters" DROP COLUMN "stateId"`);
     await queryRunner.query(`ALTER TABLE "transporters" DROP COLUMN "lng"`);
     await queryRunner.query(`ALTER TABLE "transporters" DROP COLUMN "lat"`);
-    await queryRunner.query(
-      `ALTER TABLE "transporters" DROP COLUMN "address"`,
-    );
+    await queryRunner.query(`ALTER TABLE "transporters" DROP COLUMN "address"`);
     await queryRunner.query(`ALTER TABLE "transporters" DROP COLUMN "ntn"`);
     await queryRunner.query(
       `ALTER TABLE "transporters" DROP COLUMN "ownerName"`,

@@ -227,7 +227,9 @@ export class PayrollRunsService {
       throw new NotFoundException('Pay period not found for payroll run');
     }
     if (period.status === PayPeriodStatus.CLOSED) {
-      throw new BadRequestException('Cannot calculate against a closed pay period');
+      throw new BadRequestException(
+        'Cannot calculate against a closed pay period',
+      );
     }
 
     const employees = await this.resolveEmployees(dto.employeeIds);
@@ -477,11 +479,13 @@ export class PayrollRunsService {
     return { id, deleted: true };
   }
 
-  async listUtility(opts: {
-    search?: string;
-    payPeriodId?: string;
-    status?: PayrollRunStatus;
-  } = {}) {
+  async listUtility(
+    opts: {
+      search?: string;
+      payPeriodId?: string;
+      status?: PayrollRunStatus;
+    } = {},
+  ) {
     const qb = this.runRepo
       .createQueryBuilder('run')
       .leftJoinAndSelect('run.payPeriod', 'payPeriod')
@@ -576,7 +580,9 @@ export class PayrollRunsService {
   }
 
   private async ensurePeriodOpenForRun(payPeriodId: string) {
-    const period = await this.periodRepo.findOne({ where: { id: payPeriodId } });
+    const period = await this.periodRepo.findOne({
+      where: { id: payPeriodId },
+    });
     if (!period) {
       throw new NotFoundException('Pay period not found');
     }
@@ -630,18 +636,14 @@ export class PayrollRunsService {
     });
 
     const expenseAcc = await this.resolveSalariesExpenseAccount(manager);
-    const txnDate =
-      run.payPeriod?.endDate ??
-      run.approvedAt ??
-      new Date();
+    const txnDate = run.payPeriod?.endDate ?? run.approvedAt ?? new Date();
     const periodLabel = run.payPeriod?.name ?? run.id;
 
     for (const slip of payslips) {
       const net = this.roundMoney(Number(slip.netAmount));
       if (net <= 0) continue;
 
-      const employeeName =
-        slip.employee?.user?.name?.trim() || slip.employeeId;
+      const employeeName = slip.employee?.user?.name?.trim() || slip.employeeId;
       const desc = `Payroll ${periodLabel} — ${employeeName}`;
 
       await this.transactionsService.postEntry(
@@ -718,9 +720,7 @@ export class PayrollRunsService {
       );
     }
     if (!account.isPostable) {
-      throw new BadRequestException(
-        `Account ${account.code} is not postable`,
-      );
+      throw new BadRequestException(`Account ${account.code} is not postable`);
     }
     return account;
   }
@@ -862,7 +862,12 @@ export class PayrollRunsService {
    */
   async runAutomatedPayroll(
     settings: PayrollSettingValue,
-    target: { periodKey: string; startDate: string; endDate: string; name: string },
+    target: {
+      periodKey: string;
+      startDate: string;
+      endDate: string;
+      name: string;
+    },
   ): Promise<{
     status: 'created' | 'skipped_existing' | 'period_missing';
     periodId: string;
@@ -906,7 +911,7 @@ export class PayrollRunsService {
       undefined,
     );
 
-    const runId = created.id as string;
+    const runId = created.id;
     const calculated = await this.calculate(runId, {}, undefined);
 
     if (settings.autoApprove) {
@@ -921,14 +926,20 @@ export class PayrollRunsService {
     return {
       status: 'created',
       periodId: period.id,
-      runId: (calculated.id as string) ?? runId,
+      runId: calculated.id ?? runId,
     };
   }
 
   private getZonedParts(
     date: Date,
     timeZone: string,
-  ): { year: number; month: number; day: number; hour: number; minute: number } | null {
+  ): {
+    year: number;
+    month: number;
+    day: number;
+    hour: number;
+    minute: number;
+  } | null {
     try {
       const fmt = new Intl.DateTimeFormat('en-US', {
         timeZone,

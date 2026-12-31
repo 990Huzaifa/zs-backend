@@ -26,16 +26,22 @@ export class CreateContraVoucherDto {
   @IsEnum(PaymentMethod)
   paymentMethod: PaymentMethod;
 
-  @ValidateIf((o: CreateContraVoucherDto) => o.paymentMethod === PaymentMethod.CHEQUE)
+  @ValidateIf(
+    (o: CreateContraVoucherDto) => o.paymentMethod === PaymentMethod.CHEQUE,
+  )
   @IsString()
   @MinLength(1)
   chequeNumber?: string;
 
-  @ValidateIf((o: CreateContraVoucherDto) => o.paymentMethod === PaymentMethod.CHEQUE)
+  @ValidateIf(
+    (o: CreateContraVoucherDto) => o.paymentMethod === PaymentMethod.CHEQUE,
+  )
   @IsDateString()
   chequeDate?: string;
 
-  @ValidateIf((o: CreateContraVoucherDto) => o.paymentMethod === PaymentMethod.CHEQUE)
+  @ValidateIf(
+    (o: CreateContraVoucherDto) => o.paymentMethod === PaymentMethod.CHEQUE,
+  )
   @IsString()
   @MinLength(1)
   chequeBank?: string;

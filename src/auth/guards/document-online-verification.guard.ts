@@ -12,17 +12,13 @@ import { SystemSettingService } from '../../services/system-setting.service';
  */
 @Injectable()
 export class DocumentOnlineVerificationGuard implements CanActivate {
-  constructor(
-    private readonly systemSettingService: SystemSettingService,
-  ) {}
+  constructor(private readonly systemSettingService: SystemSettingService) {}
 
   async canActivate(_context: ExecutionContext): Promise<boolean> {
     const enabled =
       await this.systemSettingService.isDocumentOnlineVerificationEnabled();
     if (!enabled) {
-      throw new ForbiddenException(
-        'Document online verification is disabled',
-      );
+      throw new ForbiddenException('Document online verification is disabled');
     }
     return true;
   }

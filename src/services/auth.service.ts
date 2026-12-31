@@ -162,11 +162,13 @@ export class AuthService {
       throw new BadRequestException('Email or user code is required');
     }
     if (hasEmail && hasCode) {
-      throw new BadRequestException('Provide either email or user code, not both');
+      throw new BadRequestException(
+        'Provide either email or user code, not both',
+      );
     }
 
     const user = hasEmail
-      ? await this.usersService.findByEmail(email!)
+      ? await this.usersService.findByEmail(email)
       : await this.usersService.findByCode(code!.toUpperCase());
 
     if (!user?.password) {

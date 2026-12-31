@@ -37,10 +37,7 @@ export class WarehousesController {
     @Req() req: Request,
     @Body() dto: CreateWarehouseDto,
   ) {
-    return this.warehousesService.create(
-      dto,
-      buildActivityContext(user, req),
-    );
+    return this.warehousesService.create(dto, buildActivityContext(user, req));
   }
 
   @Get()

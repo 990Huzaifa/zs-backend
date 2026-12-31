@@ -364,11 +364,7 @@ export class BiltyPdfService {
       });
     const barcodeBlockBottom = doc.y;
 
-    let y = Math.max(
-      headerTop + logoSize + 8,
-      cy + 4,
-      barcodeBlockBottom + 4,
-    );
+    let y = Math.max(headerTop + logoSize + 8, cy + 4, barcodeBlockBottom + 4);
 
     // FE `.doc-banner-row` — green rules + navy pill
     y = this.drawDocBanner(doc, MARGIN, y, contentW);
@@ -551,9 +547,7 @@ export class BiltyPdfService {
       bilty.driverName ?? bilty.driver?.user?.name,
     ).toUpperCase();
     const driverPhone = this.dashPlain(
-      bilty.driverPhone ??
-        bilty.driver?.phone ??
-        bilty.driver?.user?.phone,
+      bilty.driverPhone ?? bilty.driver?.phone ?? bilty.driver?.user?.phone,
     ).toUpperCase();
     const vehicleNo = this.dashPlain(
       bilty.vehicle?.regNo ?? bilty.vehicleRegistrationNumber,
@@ -747,7 +741,15 @@ export class BiltyPdfService {
         const mx = x + col * colW;
         const my = y + ri * META_ROW_H;
         const mw = colW * span;
-        this.drawMetaField(doc, mx + 10, my + 8, mw - 16, cell.icon, cell.label, cell.value);
+        this.drawMetaField(
+          doc,
+          mx + 10,
+          my + 8,
+          mw - 16,
+          cell.icon,
+          cell.label,
+          cell.value,
+        );
 
         // Vertical divider (not after last col / span-2 end)
         if (col + span < cols) {
@@ -853,9 +855,7 @@ export class BiltyPdfService {
     return parts.join('  |  ');
   }
 
-  private normalizeStopContacts(
-    list?: StopContact[] | null,
-  ): StopContact[] {
+  private normalizeStopContacts(list?: StopContact[] | null): StopContact[] {
     if (!Array.isArray(list)) return [];
     return list
       .map((s) => ({
@@ -950,19 +950,14 @@ export class BiltyPdfService {
     ];
     return [
       ...rows,
-      ...this.stopContactRows(
-        offLoading?.stopsContact,
-        'Off Loading Stations',
-      ),
+      ...this.stopContactRows(offLoading?.stopsContact, 'Off Loading Stations'),
     ];
   }
 
   /** Compact one-line per contact: `address (name) · phone · date · docNo`. */
   private formatStopContactLine(s: StopContact): string {
     const head =
-      s.address && s.name
-        ? `${s.address} (${s.name})`
-        : s.name || s.address;
+      s.address && s.name ? `${s.address} (${s.name})` : s.name || s.address;
     const date =
       s.loadingDate != null && String(s.loadingDate).trim()
         ? this.fmtDateTime(s.loadingDate)
@@ -1083,14 +1078,7 @@ export class BiltyPdfService {
     let rowY = y + STOP_BODY_TOP;
     rows.forEach((row, idx) => {
       if ('section' in row) {
-        drawStrokeIcon(
-          doc,
-          'warehouse',
-          x + 10,
-          rowY + 2,
-          STOP_ICO,
-          NAVY,
-        );
+        drawStrokeIcon(doc, 'warehouse', x + 10, rowY + 2, STOP_ICO, NAVY);
         doc
           .fillColor(NAVY)
           .font('Helvetica-Bold')
@@ -1171,8 +1159,7 @@ export class BiltyPdfService {
 
     const qrBlockW = qrPng ? FOOTER_QR_SIZE + 16 : 0;
     const mainX = x + padX + ico + gap;
-    const mainW =
-      w - padX * 2 - ico - gap - (qrPng ? qrBlockW + gap + 8 : 0);
+    const mainW = w - padX * 2 - ico - gap - (qrPng ? qrBlockW + gap + 8 : 0);
     const titleFont = 8;
     const itemFont = 7;
     const itemGap = 3;
@@ -1198,14 +1185,7 @@ export class BiltyPdfService {
     // FE `.terms-ico` — navy box + filled file glyph (`IF.file`)
     doc.save();
     doc.roundedRect(x + padX, y + padY, ico, ico, 5).fill(NAVY);
-    drawFillIcon(
-      doc,
-      'file',
-      x + padX + 4,
-      y + padY + 4,
-      ico - 8,
-      '#FFFFFF',
-    );
+    drawFillIcon(doc, 'file', x + padX + 4, y + padY + 4, ico - 8, '#FFFFFF');
     doc.restore();
 
     let cy = y + padY;
@@ -1550,7 +1530,9 @@ export class BiltyPdfService {
       return Number.isNaN(value.getTime()) ? null : value;
     }
     const raw = String(value);
-    const d = new Date(raw.includes('T') ? raw : `${raw.slice(0, 10)}T00:00:00`);
+    const d = new Date(
+      raw.includes('T') ? raw : `${raw.slice(0, 10)}T00:00:00`,
+    );
     return Number.isNaN(d.getTime()) ? null : d;
   }
 
@@ -1591,11 +1573,9 @@ export class BiltyPdfService {
       day = d.getDate();
     }
     const yy = String(y).slice(-2).padStart(2, '0');
-    return [
-      String(day).padStart(2, '0'),
-      String(m).padStart(2, '0'),
-      yy,
-    ].join('-');
+    return [String(day).padStart(2, '0'), String(m).padStart(2, '0'), yy].join(
+      '-',
+    );
   }
 
   private fmtDateTime(value?: string | Date | null): string {

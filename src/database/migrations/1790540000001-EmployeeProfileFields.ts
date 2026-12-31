@@ -4,9 +4,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * Add employee profile fields to match current entity:
  * employmentType, gender, maritalStatus, dateOfBirth
  */
-export class EmployeeProfileFields1790540000001
-  implements MigrationInterface
-{
+export class EmployeeProfileFields1790540000001 implements MigrationInterface {
   name = 'EmployeeProfileFields1790540000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
@@ -31,9 +29,7 @@ export class EmployeeProfileFields1790540000001
       `ALTER TABLE "employees" ADD "maritalStatus" "public"."employees_maritalstatus_enum" NOT NULL DEFAULT 'SINGLE'`,
     );
 
-    await queryRunner.query(
-      `ALTER TABLE "employees" ADD "dateOfBirth" date`,
-    );
+    await queryRunner.query(`ALTER TABLE "employees" ADD "dateOfBirth" date`);
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
@@ -46,12 +42,8 @@ export class EmployeeProfileFields1790540000001
     await queryRunner.query(
       `DROP TYPE "public"."employees_maritalstatus_enum"`,
     );
-    await queryRunner.query(
-      `ALTER TABLE "employees" DROP COLUMN "gender"`,
-    );
-    await queryRunner.query(
-      `DROP TYPE "public"."employees_gender_enum"`,
-    );
+    await queryRunner.query(`ALTER TABLE "employees" DROP COLUMN "gender"`);
+    await queryRunner.query(`DROP TYPE "public"."employees_gender_enum"`);
     await queryRunner.query(
       `ALTER TABLE "employees" DROP COLUMN "employmentType"`,
     );

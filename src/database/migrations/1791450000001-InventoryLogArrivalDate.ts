@@ -3,9 +3,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
 /**
  * inventory_logs.arrivalDate — stock entry arrival date (date).
  */
-export class InventoryLogArrivalDate1791450000001
-  implements MigrationInterface
-{
+export class InventoryLogArrivalDate1791450000001 implements MigrationInterface {
   name = 'InventoryLogArrivalDate1791450000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

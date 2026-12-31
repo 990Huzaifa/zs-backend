@@ -234,7 +234,11 @@ export class InvoicePdfService {
     const metaX = MARGIN_X;
     const half = contentW / 2;
 
-    doc.rect(metaX, y, contentW, metaH).strokeColor('#222222').lineWidth(1.5).stroke();
+    doc
+      .rect(metaX, y, contentW, metaH)
+      .strokeColor('#222222')
+      .lineWidth(1.5)
+      .stroke();
     doc
       .moveTo(metaX, y + metaTopH)
       .lineTo(metaX + contentW, y + metaTopH)
@@ -593,9 +597,7 @@ export class InvoicePdfService {
 
       return {
         deliveryOrderNo:
-          primary?.deliveryChallanNumber?.trim() ||
-          trip?.tripCode ||
-          '—',
+          primary?.deliveryChallanNumber?.trim() || trip?.tripCode || '—',
         regNo: trip?.vehicle?.regNo?.trim() || '—',
         loadingArea: this.resolveLoadingArea(primary) || '—',
         unloadingArea: this.resolveUnloadingArea(primary) || '—',
@@ -701,7 +703,9 @@ export class InvoicePdfService {
         DEFAULT_BUSINESS_INFO.companyName ||
         'ZS Logistics',
       addressLine:
-        (value.primaryAddress ?? '').trim() || DEFAULT_BUSINESS_INFO.primaryAddress || '',
+        (value.primaryAddress ?? '').trim() ||
+        DEFAULT_BUSINESS_INFO.primaryAddress ||
+        '',
       phone: (value.phone ?? '').trim() || DEFAULT_BUSINESS_INFO.phone || '',
       ptcl: (value.ptcl ?? '').trim() || '',
       email: (value.email ?? '').trim() || DEFAULT_BUSINESS_INFO.email || '',

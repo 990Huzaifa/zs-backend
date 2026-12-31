@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import {
@@ -432,11 +436,7 @@ export class AttendanceDashboardService {
 
     const qb = this.attendanceRepo
       .createQueryBuilder('a')
-      .innerJoin(
-        `(${latestIdsQb.getQuery()})`,
-        'latest',
-        'latest.id = a.id',
-      )
+      .innerJoin(`(${latestIdsQb.getQuery()})`, 'latest', 'latest.id = a.id')
       .setParameters(latestIdsQb.getParameters())
       .leftJoinAndSelect('a.employee', 'employee')
       .leftJoinAndSelect('employee.user', 'user')
@@ -451,11 +451,7 @@ export class AttendanceDashboardService {
 
     const countQb = this.attendanceRepo
       .createQueryBuilder('a')
-      .innerJoin(
-        `(${latestIdsQb.getQuery()})`,
-        'latest',
-        'latest.id = a.id',
-      )
+      .innerJoin(`(${latestIdsQb.getQuery()})`, 'latest', 'latest.id = a.id')
       .setParameters(latestIdsQb.getParameters());
     if (query.status) {
       countQb.andWhere('a.status = :status', { status: query.status });

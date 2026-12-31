@@ -72,10 +72,6 @@ export class DriversExportController {
     @CurrentUser() user: User,
     @Param('jobId', ParseUUIDPipe) jobId: string,
   ) {
-    return this.exportJobsService.getJob(
-      ExportEntityType.DRIVER,
-      user,
-      jobId,
-    );
+    return this.exportJobsService.getJob(ExportEntityType.DRIVER, user, jobId);
   }
 }

@@ -250,11 +250,13 @@ export class EmployeeSalariesService {
     return this.toResponse(match);
   }
 
-  async listUtility(opts: {
-    search?: string;
-    employeeId?: string;
-    isActive?: boolean;
-  } = {}) {
+  async listUtility(
+    opts: {
+      search?: string;
+      employeeId?: string;
+      isActive?: boolean;
+    } = {},
+  ) {
     const qb = this.salaryRepo
       .createQueryBuilder('salary')
       .leftJoinAndSelect('salary.employee', 'employee')
@@ -273,10 +275,9 @@ export class EmployeeSalariesService {
 
     const search = opts.search?.trim();
     if (search) {
-      qb.andWhere(
-        '(user.name ILIKE :search OR user.code ILIKE :search)',
-        { search: `%${search}%` },
-      );
+      qb.andWhere('(user.name ILIKE :search OR user.code ILIKE :search)', {
+        search: `%${search}%`,
+      });
     }
 
     const rows = await qb.getMany();

@@ -318,12 +318,7 @@ export class TripPdfService {
     y = ensureSpace(48);
     y = this.drawGrandTotal(doc, y, grand);
 
-    this.drawPageFooter(
-      doc,
-      branding,
-      trip.tripCode,
-      'Page 2 of 2 · Expenses',
-    );
+    this.drawPageFooter(doc, branding, trip.tripCode, 'Page 2 of 2 · Expenses');
     this.resetPageCursor(doc);
   }
 
@@ -606,7 +601,10 @@ export class TripPdfService {
     contentW: number,
   ): number {
     const fields: Array<[string, string]> = [
-      ['Client', load?.client?.companyName ? this.dash(load.client.companyName) : '—'],
+      [
+        'Client',
+        load?.client?.companyName ? this.dash(load.client.companyName) : '—',
+      ],
       ['Bilty', load?.bilty?.code ? this.dash(load.bilty.refNumber) : '—'],
       ['Loading Date', load ? this.fmtDate(load.loadingDate) : '—'],
       [
@@ -836,9 +834,7 @@ export class TripPdfService {
   ): number {
     const contentW = PAGE_W - MARGIN * 2;
     const h = 28;
-    doc
-      .roundedRect(MARGIN, y, contentW, h, 6)
-      .fillAndStroke('#f1f5f9', BORDER);
+    doc.roundedRect(MARGIN, y, contentW, h, 6).fillAndStroke('#f1f5f9', BORDER);
     doc
       .fillColor(NAVY)
       .font('Helvetica-Bold')
@@ -944,14 +940,11 @@ export class TripPdfService {
           driver?.id ||
           null;
         if (!name) return null;
-        const type = driver?.driverType as DriverType | undefined;
+        const type = driver?.driverType;
         return {
           name,
           phone:
-            driver?.phone ||
-            driver?.user?.phone ||
-            row.driverPhone ||
-            null,
+            driver?.phone || driver?.user?.phone || row.driverPhone || null,
           cnicNo: driver?.cnicNo || null,
           typeLabel: type
             ? (DRIVER_TYPE_LABELS[type] ?? String(type).replace(/_/g, ' '))
@@ -971,29 +964,28 @@ export class TripPdfService {
     return parts.filter(Boolean).join(' · ');
   }
 
-  private vendorName(vendor?: {
-    vendorName?: string | null;
-    ownerName?: string | null;
-  } | null): string {
+  private vendorName(
+    vendor?: {
+      vendorName?: string | null;
+      ownerName?: string | null;
+    } | null,
+  ): string {
     if (!vendor) return '—';
-    return (
-      vendor.vendorName?.trim() ||
-      vendor.ownerName?.trim() ||
-      '—'
-    );
+    return vendor.vendorName?.trim() || vendor.ownerName?.trim() || '—';
   }
 
   private expenseStatusLabel(status: TripExpenseStatus | string): string {
-    return (
-      EXPENSE_STATUS_LABELS[status as TripExpenseStatus] ?? String(status)
-    );
+    return EXPENSE_STATUS_LABELS[status as TripExpenseStatus] ?? String(status);
   }
 
   private sumAmounts(
     rows: Array<{ amount: string; status?: TripExpenseStatus | string }>,
   ): number {
     return rows.reduce((acc, r) => {
-      if (r.status === TripExpenseStatus.CANCELLED || r.status === 'CANCELLED') {
+      if (
+        r.status === TripExpenseStatus.CANCELLED ||
+        r.status === 'CANCELLED'
+      ) {
         return acc;
       }
       const n = Number(r.amount);
@@ -1025,7 +1017,9 @@ export class TripPdfService {
       DEFAULT_BUSINESS_INFO.companyName ||
       'ZS Logistics';
     const addressLine =
-      (value.primaryAddress ?? '').trim() || DEFAULT_BUSINESS_INFO.primaryAddress || '';
+      (value.primaryAddress ?? '').trim() ||
+      DEFAULT_BUSINESS_INFO.primaryAddress ||
+      '';
     const phone =
       (value.phone ?? '').trim() || DEFAULT_BUSINESS_INFO.phone || '';
     const ptcl = (value.ptcl ?? '').trim() || '';

@@ -4,9 +4,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * vendor_rate_logs.effectiveFromDate — previous rate's effective date
  * stored when price is updated (same idea as client_rate_logs).
  */
-export class VendorRateLogEffectiveFromDate1791160000001
-  implements MigrationInterface
-{
+export class VendorRateLogEffectiveFromDate1791160000001 implements MigrationInterface {
   name = 'VendorRateLogEffectiveFromDate1791160000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

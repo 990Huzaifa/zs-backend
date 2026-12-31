@@ -1,6 +1,4 @@
-import {
-  AttendanceStatus as DayAttendanceStatus,
-} from '../../database/entities/hr/attendance.entity';
+import { AttendanceStatus as DayAttendanceStatus } from '../../database/entities/hr/attendance.entity';
 import {
   PayType,
   type EmployeeSalary,

@@ -5,9 +5,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * (category BROKER / TRANSPORTER). Columns already exist (nullable uuid);
  * FKs to brokers/transporters were dropped in 179102.
  */
-export class BiltyBrokerTransporterClientFks1791030000001
-  implements MigrationInterface
-{
+export class BiltyBrokerTransporterClientFks1791030000001 implements MigrationInterface {
   name = 'BiltyBrokerTransporterClientFks1791030000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

@@ -5,9 +5,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * - Remove TripStatus.STARTED (migrate existing rows → IN_TRANSIT)
  * - Add TripAuditStatus + auditDate / auditRemark / auditBy
  */
-export class TripAuditStatusAndDropStarted1791100000001
-  implements MigrationInterface
-{
+export class TripAuditStatusAndDropStarted1791100000001 implements MigrationInterface {
   name = 'TripAuditStatusAndDropStarted1791100000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

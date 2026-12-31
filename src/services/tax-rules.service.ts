@@ -338,9 +338,7 @@ export class TaxRulesService {
   ): TaxRuleDisplayStatus {
     if (rule.status === TaxRuleStatus.INACTIVE) return 'INACTIVE';
     const from = String(rule.effectiveFrom).slice(0, 10);
-    const to = rule.effectiveTo
-      ? String(rule.effectiveTo).slice(0, 10)
-      : null;
+    const to = rule.effectiveTo ? String(rule.effectiveTo).slice(0, 10) : null;
     if (to && to < today) return 'EXPIRED';
     if (from > today) return 'UPCOMING';
     return 'ACTIVE';
@@ -463,9 +461,7 @@ export class TaxRulesService {
     return rates.map((r) => this.formatTaxPercent(r));
   }
 
-  private normalizeOptionalDate(
-    value?: string | null,
-  ): string | null {
+  private normalizeOptionalDate(value?: string | null): string | null {
     if (value === undefined || value === null || value === '') {
       return null;
     }

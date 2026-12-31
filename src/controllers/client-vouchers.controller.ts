@@ -36,9 +36,7 @@ import { ClientVouchersService } from '../services/vouchers/client.service';
 @Controller('client-vouchers')
 @UseGuards(JwtAuthGuard, PermissionGuard)
 export class ClientVouchersController {
-  constructor(
-    private readonly clientVouchersService: ClientVouchersService,
-  ) {}
+  constructor(private readonly clientVouchersService: ClientVouchersService) {}
 
   @Post()
   @RequirePermissions('CREATE_CLIENT_VOUCHER')

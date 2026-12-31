@@ -154,11 +154,7 @@ export class TripDriversService {
     return result;
   }
 
-  async remove(
-    tripId: string,
-    id: string,
-    activity?: ActivityActorContext,
-  ) {
+  async remove(tripId: string, id: string, activity?: ActivityActorContext) {
     const trip = await this.ensureTrip(tripId);
     const row = await this.tripDriverRepo.findOne({ where: { id, tripId } });
     if (!row) {
@@ -229,7 +225,9 @@ export class TripDriversService {
   }
 
   private async normalizeDriverInputs(
-    dto: ReplaceTripDriversDto | { driverIds?: string[]; drivers?: TripDriverInputDto[] },
+    dto:
+      | ReplaceTripDriversDto
+      | { driverIds?: string[]; drivers?: TripDriverInputDto[] },
   ): Promise<ResolvedTripDriver[]> {
     if (dto.drivers?.length) {
       return this.resolveDriverEntries(dto.drivers);

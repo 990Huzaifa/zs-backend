@@ -160,9 +160,7 @@ export class DriversService {
   }
 
   async create(dto: CreateDriverDto, activity?: ActivityActorContext) {
-    const email = dto.email?.trim()
-      ? dto.email.toLowerCase().trim()
-      : null;
+    const email = dto.email?.trim() ? dto.email.toLowerCase().trim() : null;
     if (email) {
       const existing = await this.userRepo.findOne({ where: { email } });
       if (existing) {
@@ -358,9 +356,7 @@ export class DriversService {
     const user = driver.user;
 
     if (dto.email !== undefined) {
-      const email = dto.email?.trim()
-        ? dto.email.toLowerCase().trim()
-        : null;
+      const email = dto.email?.trim() ? dto.email.toLowerCase().trim() : null;
       if (email && email !== user.email) {
         const existing = await this.userRepo.findOne({ where: { email } });
         if (existing && existing.id !== user.id) {
@@ -375,9 +371,7 @@ export class DriversService {
 
     if (dto.name !== undefined) user.name = dto.name.trim();
     if (dto.password !== undefined) {
-      user.password = dto.password
-        ? await bcrypt.hash(dto.password, 10)
-        : null;
+      user.password = dto.password ? await bcrypt.hash(dto.password, 10) : null;
     }
     if (dto.phone !== undefined) {
       const phone = dto.phone?.trim() || null;
@@ -387,9 +381,7 @@ export class DriversService {
 
     if (dto.driverType !== undefined) driver.driverType = dto.driverType;
     if (dto.joiningDate !== undefined) {
-      driver.joiningDate = dto.joiningDate
-        ? new Date(dto.joiningDate)
-        : null;
+      driver.joiningDate = dto.joiningDate ? new Date(dto.joiningDate) : null;
     }
     if (dto.fatherName !== undefined) {
       driver.fatherName = dto.fatherName?.trim() || null;
@@ -697,10 +689,7 @@ export class DriversService {
   }
 
   /** Clear RESTRICT user FKs (nullable audit columns) so the user row can be deleted. */
-  private async detachUserAuditRefs(
-    userId: string,
-    manager: EntityManager,
-  ) {
+  private async detachUserAuditRefs(userId: string, manager: EntityManager) {
     const updates: Array<{ table: string; column: string }> = [
       { table: 'client_vouchers', column: 'createdBy' },
       { table: 'vendor_vouchers', column: 'createdBy' },

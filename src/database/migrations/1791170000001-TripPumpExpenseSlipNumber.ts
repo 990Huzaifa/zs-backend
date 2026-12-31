@@ -1,9 +1,7 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
 /** trip_pump_expenses.slipNumber — optional pump slip reference. */
-export class TripPumpExpenseSlipNumber1791170000001
-  implements MigrationInterface
-{
+export class TripPumpExpenseSlipNumber1791170000001 implements MigrationInterface {
   name = 'TripPumpExpenseSlipNumber1791170000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

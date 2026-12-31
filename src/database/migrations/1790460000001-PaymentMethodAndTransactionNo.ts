@@ -4,9 +4,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * Replace TRANSFER/ONLINE with IBFT/PDC on all voucher paymentMethod enums,
  * and add nullable transactionNo to all voucher tables.
  */
-export class PaymentMethodAndTransactionNo1790460000001
-  implements MigrationInterface
-{
+export class PaymentMethodAndTransactionNo1790460000001 implements MigrationInterface {
   name = 'PaymentMethodAndTransactionNo1790460000001';
 
   private readonly tables = [

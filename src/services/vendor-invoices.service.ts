@@ -15,6 +15,10 @@ import {
 import { ActivityActorContext } from '../common/activity/activity-context';
 import { S3Service } from '../common/s3/s3.service';
 import {
+  extractTripCode,
+  formatVendorInvoiceLineDescription,
+} from '../common/utils/ledger-description.util';
+import {
   nextSerialCode,
   VENDOR_INVOICE_PREFIX,
   VOUCHER_CODE_PAD,
@@ -42,6 +46,7 @@ import {
   Vendor,
   VendorStatus,
 } from '../database/entities/vendor/vendor.entity';
+import { Trip, TripPumpExpense } from '../database/entities/trip.entity';
 import { ActivitiesService } from './activities.service';
 import { ChartOfAccountsService } from './chart-of-accounts.service';
 import { TransactionsService } from './transactions.service';
@@ -57,6 +62,10 @@ export class VendorInvoicesService {
     private readonly vendorRepo: Repository<Vendor>,
     @InjectRepository(Transaction)
     private readonly transactionRepo: Repository<Transaction>,
+    @InjectRepository(TripPumpExpense)
+    private readonly pumpExpenseRepo: Repository<TripPumpExpense>,
+    @InjectRepository(Trip)
+    private readonly tripRepo: Repository<Trip>,
     private readonly dataSource: DataSource,
     private readonly activitiesService: ActivitiesService,
     private readonly chartOfAccountsService: ChartOfAccountsService,
@@ -187,7 +196,7 @@ export class VendorInvoicesService {
   }
 
   async findOne(id: string) {
-    return this.toDetailResponse(await this.findByIdOrFail(id));
+    return this.buildDetailResponse(await this.findByIdOrFail(id));
   }
 
   /**
@@ -332,12 +341,10 @@ export class VendorInvoicesService {
   async approve(id: string, activity?: ActivityActorContext) {
     const invoice = await this.findByIdOrFail(id);
     if (invoice.status === VendorInvoiceStatus.APPROVED) {
-      return this.toDetailResponse(invoice);
+      return this.findOne(id);
     }
     if (invoice.status !== VendorInvoiceStatus.PENDING) {
-      throw new BadRequestException(
-        `Cannot approve ${invoice.status} invoice`,
-      );
+      throw new BadRequestException(`Cannot approve ${invoice.status} invoice`);
     }
     if (!invoice.items?.length) {
       throw new BadRequestException(
@@ -372,7 +379,7 @@ export class VendorInvoicesService {
   async markPaid(id: string, activity?: ActivityActorContext) {
     const invoice = await this.findByIdOrFail(id);
     if (invoice.status === VendorInvoiceStatus.PAID) {
-      return this.toDetailResponse(invoice);
+      return this.findOne(id);
     }
     if (invoice.status !== VendorInvoiceStatus.APPROVED) {
       throw new BadRequestException(
@@ -402,7 +409,7 @@ export class VendorInvoicesService {
   async cancel(id: string, activity?: ActivityActorContext) {
     const invoice = await this.findByIdOrFail(id);
     if (invoice.status === VendorInvoiceStatus.CANCELLED) {
-      return this.toDetailResponse(invoice);
+      return this.findOne(id);
     }
     if (invoice.status === VendorInvoiceStatus.PAID) {
       throw new BadRequestException('Paid vendor invoices cannot be cancelled');
@@ -613,8 +620,7 @@ export class VendorInvoicesService {
     vendor: Vendor,
     manager?: EntityManager,
   ): Promise<ChartOfAccount> {
-    const displayName =
-      vendor.vendorName?.trim() || vendor.ownerName.trim();
+    const displayName = vendor.vendorName?.trim() || vendor.ownerName.trim();
 
     return this.chartOfAccountsService.syncLinkedLeafName(
       COA_PARENT_CODES.VENDOR_PAYABLES,
@@ -631,7 +637,9 @@ export class VendorInvoicesService {
   ): Promise<Transaction[]> {
     const uniqueIds = [...new Set(transactionIds)];
     if (uniqueIds.length !== transactionIds.length) {
-      throw new BadRequestException('Duplicate transaction ids are not allowed');
+      throw new BadRequestException(
+        'Duplicate transaction ids are not allowed',
+      );
     }
 
     const rows = await this.transactionRepo.find({
@@ -756,9 +764,7 @@ export class VendorInvoicesService {
     return trimmed.length ? trimmed : null;
   }
 
-  private normalizeProofImages(
-    value?: string[] | null,
-  ): string[] | null {
+  private normalizeProofImages(value?: string[] | null): string[] | null {
     if (value === undefined || value === null) return null;
     const cleaned = value.map((v) => v.trim()).filter(Boolean);
     return cleaned.length ? cleaned : null;
@@ -806,7 +812,87 @@ export class VendorInvoicesService {
     };
   }
 
-  private toDetailResponse(invoice: VendorInvoice) {
+  private async buildDetailResponse(invoice: VendorInvoice) {
+    const vehicleByTxId = await this.resolveVehicleRegByTransaction(
+      invoice.items ?? [],
+    );
+    return this.toDetailResponse(invoice, vehicleByTxId);
+  }
+
+  private async resolveVehicleRegByTransaction(
+    items: VendorInvoiceItem[],
+  ): Promise<Map<string, string>> {
+    const result = new Map<string, string>();
+    const txs = items
+      .map((item) => item.transaction)
+      .filter((tx): tx is Transaction => Boolean(tx));
+    if (!txs.length) return result;
+
+    const pumpIds = [
+      ...new Set(
+        txs
+          .filter(
+            (tx) =>
+              tx.referenceType ===
+                AccountTransactionReferenceType.TRIP_PUMP_EXPENSE &&
+              tx.referenceId,
+          )
+          .map((tx) => tx.referenceId as string),
+      ),
+    ];
+
+    const expenses = pumpIds.length
+      ? await this.pumpExpenseRepo.find({
+          where: { id: In(pumpIds) },
+          relations: { trip: { vehicle: true } },
+        })
+      : [];
+    const regByExpenseId = new Map(
+      expenses.map((expense) => [
+        expense.id,
+        expense.trip?.vehicle?.regNo?.trim() || '',
+      ]),
+    );
+
+    const missingCodes = new Set<string>();
+    for (const tx of txs) {
+      const fromExpense = tx.referenceId
+        ? regByExpenseId.get(tx.referenceId)
+        : '';
+      if (fromExpense) {
+        result.set(tx.id, fromExpense);
+        continue;
+      }
+      const code = extractTripCode(tx.description);
+      if (code) missingCodes.add(code);
+    }
+
+    if (missingCodes.size) {
+      const trips = await this.tripRepo.find({
+        where: { tripCode: In([...missingCodes]) },
+        relations: { vehicle: true },
+      });
+      const regByTripCode = new Map(
+        trips.map((trip) => [
+          trip.tripCode.toUpperCase(),
+          trip.vehicle?.regNo?.trim() || '',
+        ]),
+      );
+      for (const tx of txs) {
+        if (result.has(tx.id)) continue;
+        const code = extractTripCode(tx.description);
+        const regNo = code ? regByTripCode.get(code) : '';
+        if (regNo) result.set(tx.id, regNo);
+      }
+    }
+
+    return result;
+  }
+
+  private toDetailResponse(
+    invoice: VendorInvoice,
+    vehicleByTxId: Map<string, string> = new Map(),
+  ) {
     return {
       ...this.toListResponse(invoice),
       items: (invoice.items ?? []).map((item) => ({
@@ -818,7 +904,10 @@ export class VendorInvoicesService {
               referenceType: item.transaction.referenceType,
               referenceId: item.transaction.referenceId,
               transactionDate: item.transaction.transactionDate,
-              description: item.transaction.description ?? null,
+              description: formatVendorInvoiceLineDescription(
+                item.transaction.description,
+              ),
+              vehicleRegNo: vehicleByTxId.get(item.transaction.id) || null,
               debitAmount:
                 item.transaction.debitAmount == null
                   ? null

@@ -10,6 +10,7 @@ import {
   Put,
   Query,
   Req,
+  StreamableFile,
   UseGuards,
 } from '@nestjs/common';
 import type { Request } from 'express';
@@ -26,6 +27,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { PermissionGuard } from '../auth/guards/permission.guard';
 import { buildActivityContext } from '../common/activity/activity-context';
 import { User } from '../database/entities/user.entity';
+import { VendorInvoicePdfService } from '../services/pdf/vendor-invoice-pdf.service';
 import { VendorInvoicesService } from '../services/vendor-invoices.service';
 
 @Controller('vendor-invoices')
@@ -33,6 +35,7 @@ import { VendorInvoicesService } from '../services/vendor-invoices.service';
 export class VendorInvoicesController {
   constructor(
     private readonly vendorInvoicesService: VendorInvoicesService,
+    private readonly vendorInvoicePdfService: VendorInvoicePdfService,
   ) {}
 
   @Post()
@@ -59,6 +62,19 @@ export class VendorInvoicesController {
   @RequirePermissions('CREATE_VENDOR_INVOICE', 'LIST_VENDOR_INVOICE')
   listEligiblePurchases(@Query() query: EligibleVendorPurchaseQueryDto) {
     return this.vendorInvoicesService.listEligiblePurchases(query);
+  }
+
+  @Get(':id/pdf')
+  @RequirePermissions('VIEW_VENDOR_INVOICE')
+  async downloadPdf(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<StreamableFile> {
+    const { buffer, filename } =
+      await this.vendorInvoicePdfService.generateById(id);
+    return new StreamableFile(buffer, {
+      type: 'application/pdf',
+      disposition: `attachment; filename="${filename}"`,
+    });
   }
 
   @Get(':id')

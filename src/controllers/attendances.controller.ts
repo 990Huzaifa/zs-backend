@@ -204,9 +204,6 @@ export class AttendancesController {
     @Req() req: Request,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    return this.attendancesService.remove(
-      id,
-      buildActivityContext(user, req),
-    );
+    return this.attendancesService.remove(id, buildActivityContext(user, req));
   }
 }

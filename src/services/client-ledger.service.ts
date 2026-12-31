@@ -27,7 +27,10 @@ import {
   TripDowncountryLoad,
   TripUpcountryLoad,
 } from '../database/entities/trip.entity';
-import { PaymentMethod, VoucherStatus } from '../database/entities/voucher.entity';
+import {
+  PaymentMethod,
+  VoucherStatus,
+} from '../database/entities/voucher.entity';
 
 type LedgerRowType = 'opening' | 'invoice' | 'payment' | 'closing';
 
@@ -200,7 +203,8 @@ export class ClientLedgerService {
     }
 
     periodRows.sort((a, b) => {
-      if (a.sortDate !== b.sortDate) return a.sortDate.localeCompare(b.sortDate);
+      if (a.sortDate !== b.sortDate)
+        return a.sortDate.localeCompare(b.sortDate);
       return a.sortKey.localeCompare(b.sortKey);
     });
 
@@ -512,9 +516,7 @@ export class ClientLedgerService {
         salesTaxAmounts[key] = this.roundMoney(
           (salesTaxAmounts[key] ?? 0) + salesTax,
         );
-        whAmounts[key] = this.roundMoney(
-          (whAmounts[key] ?? 0) + whOnSalesTax,
-        );
+        whAmounts[key] = this.roundMoney((whAmounts[key] ?? 0) + whOnSalesTax);
       } else if (columns.length === 1) {
         // Single-column client: put orphan amounts in the only column
         const only = columns[0].key;
@@ -533,7 +535,7 @@ export class ClientLedgerService {
     }
 
     // Fallback to header totals if items missing
-    if (!(invoice.items?.length)) {
+    if (!invoice.items?.length) {
       billExcl = this.roundMoney(Number(invoice.freightAmount));
       taxWht = this.roundMoney(Number(invoice.withHoldingTaxAmount));
       const headerSt = this.roundMoney(Number(invoice.salesTaxAmount));
@@ -840,7 +842,9 @@ export class ClientLedgerService {
     return out;
   }
 
-  private toRateNumber(value: string | number | null | undefined): number | null {
+  private toRateNumber(
+    value: string | number | null | undefined,
+  ): number | null {
     if (value == null || value === '') return null;
     const n = Number(value);
     return Number.isFinite(n) ? n : null;

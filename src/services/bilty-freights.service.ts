@@ -772,10 +772,7 @@ export class BiltyFreightsService {
     );
   }
 
-  private async clearFreightLedger(
-    freightId: string,
-    manager: EntityManager,
-  ) {
+  private async clearFreightLedger(freightId: string, manager: EntityManager) {
     await this.transactionsService.deleteReferencedEntry(
       {
         referenceType: AccountTransactionReferenceType.BILTY_FREIGHT_ASSET,
@@ -810,9 +807,7 @@ export class BiltyFreightsService {
     const isPayable = freight.voucherType === BiltyFreightVoucherType.PAYABLE;
     const isTransporter =
       freight.partyType === BiltyFreightPartyType.TRANSPORTER;
-    const clientId = isTransporter
-      ? freight.transporterId
-      : freight.brokerId;
+    const clientId = isTransporter ? freight.transporterId : freight.brokerId;
     const field = isTransporter ? 'transporterId' : 'brokerId';
     const expectedCategory = isTransporter
       ? ClientCategory.TRANSPORTER
@@ -870,8 +865,7 @@ export class BiltyFreightsService {
         : BiltyFreightPartyType.BROKER);
 
     if (partyType === BiltyFreightPartyType.TRANSPORTER) {
-      const transporterId =
-        dto.transporterId ?? bilty.transporterId ?? null;
+      const transporterId = dto.transporterId ?? bilty.transporterId ?? null;
       if (!transporterId) {
         throw new BadRequestException(
           'transporterId is required (bilty has no default transporter)',
@@ -890,10 +884,7 @@ export class BiltyFreightsService {
   }
 
   private assertPartyConsistency(
-    freight: Pick<
-      BiltyFreight,
-      'partyType' | 'brokerId' | 'transporterId'
-    >,
+    freight: Pick<BiltyFreight, 'partyType' | 'brokerId' | 'transporterId'>,
   ) {
     if (freight.partyType === BiltyFreightPartyType.BROKER) {
       if (!freight.brokerId) {
@@ -944,9 +935,7 @@ export class BiltyFreightsService {
       throw new BadRequestException(`Freight is already ${current}`);
     }
     if (current === VoucherStatus.CANCELLED) {
-      throw new BadRequestException(
-        'Cancelled freights cannot change status',
-      );
+      throw new BadRequestException('Cancelled freights cannot change status');
     }
     if (current === VoucherStatus.PAID) {
       throw new BadRequestException(

@@ -4,9 +4,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * Move stock-entry fields onto inventory_logs (from secondary_inventory).
  * Slim secondary_inventory to stockCode + primaryInventoryId only.
  */
-export class InventoryLogsStockEntryFields1791390000001
-  implements MigrationInterface
-{
+export class InventoryLogsStockEntryFields1791390000001 implements MigrationInterface {
   name = 'InventoryLogsStockEntryFields1791390000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

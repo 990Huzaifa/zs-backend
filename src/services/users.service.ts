@@ -218,7 +218,9 @@ export class UsersService {
     if (dto.email !== undefined) {
       const email = dto.email.toLowerCase().trim();
       if (email !== user.email) {
-        const existing = await this.usersRepository.findOne({ where: { email } });
+        const existing = await this.usersRepository.findOne({
+          where: { email },
+        });
         if (existing && existing.id !== id) {
           throw new ConflictException('Email already registered');
         }
@@ -398,9 +400,7 @@ export class UsersService {
     const safe = this.toSafeUser(user);
     return {
       ...safe,
-      avatarUrl: safe.avatar
-        ? this.s3Service.getObjectUrl(safe.avatar)
-        : null,
+      avatarUrl: safe.avatar ? this.s3Service.getObjectUrl(safe.avatar) : null,
     };
   }
 

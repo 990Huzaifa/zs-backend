@@ -3,9 +3,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
 /**
  * Remove primary_inventory.gatePassNumber — gate pass lives on bilty.deliveryChallanNumber.
  */
-export class PrimaryInventoryDropGatePass1791360000001
-  implements MigrationInterface
-{
+export class PrimaryInventoryDropGatePass1791360000001 implements MigrationInterface {
   name = 'PrimaryInventoryDropGatePass1791360000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

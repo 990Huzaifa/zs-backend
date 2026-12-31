@@ -1,4 +1,11 @@
-import { Controller, Get, Param, ParseUUIDPipe, Query, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
@@ -15,10 +22,7 @@ import { RequirePermissions } from '../auth/decorators/require-permission.decora
 import { ChartOfAccountListUtilityQueryDto } from '../auth/dto/chart-of-account.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { PermissionGuard } from '../auth/guards/permission.guard';
-import {
-  AssignedTo,
-  VehicleStatus,
-} from '../database/entities/vehicle.entity';
+import { AssignedTo, VehicleStatus } from '../database/entities/vehicle.entity';
 import {
   RateStatus,
   VendorStatus,
@@ -38,15 +42,15 @@ import { VendorCategoriesService } from '../services/vendor-categories.service';
 import { VendorRatesService } from '../services/vendor-rates.service';
 import { VendorsService } from '../services/vendors.service';
 import { VehiclesService } from '../services/vehicles.service';
-import {
-  BiltyLoadType,
-  BiltyStatus,
-} from '../database/entities/bilty.entity';
+import { BiltyLoadType, BiltyStatus } from '../database/entities/bilty.entity';
 import {
   ClientCategory,
   ClientStatus,
 } from '../database/entities/client.entity';
-import { DriverStatus, EmployeerType } from '../database/entities/driver.entity';
+import {
+  DriverStatus,
+  EmployeerType,
+} from '../database/entities/driver.entity';
 import { TripStatus } from '../database/entities/trip.entity';
 import { ClientInvoiceStatus } from '../database/entities/client-invoice.entity';
 import { BiltysService } from '../services/biltys.service';
@@ -716,8 +720,7 @@ export class UtilitiesController {
    * Limited to USER and DRIVER roles.
    */
   @Get('employees/available-users')
-  @RequirePermissions('CREATE_EMPLOYEE', 'LIST_EMPLOYEE',
-    'VIEW_EMPLOYEE')
+  @RequirePermissions('CREATE_EMPLOYEE', 'LIST_EMPLOYEE', 'VIEW_EMPLOYEE')
   listAvailableUsersForEmployee(
     @Query() query: EmployeeAvailableUsersUtilityQueryDto,
   ) {
@@ -781,9 +784,12 @@ export class UtilitiesController {
    * Payroll runs dropdown.
    */
   @Get('payroll-runs')
-  @RequirePermissions('LIST_PAYROLL_RUN',
-    'VIEW_PAYROLL_RUN', 'LIST_PAYSLIP',
-    'VIEW_PAYSLIP')
+  @RequirePermissions(
+    'LIST_PAYROLL_RUN',
+    'VIEW_PAYROLL_RUN',
+    'LIST_PAYSLIP',
+    'VIEW_PAYSLIP',
+  )
   listPayrollRuns(@Query() query: PayrollRunUtilityQueryDto) {
     return this.payrollRunsService.listUtility({
       search: query.search,
@@ -796,9 +802,12 @@ export class UtilitiesController {
    * Payslips dropdown.
    */
   @Get('payslips')
-  @RequirePermissions('LIST_PAYSLIP',
-    'VIEW_PAYSLIP', 'LIST_PAYROLL_RUN',
-    'VIEW_PAYROLL_RUN')
+  @RequirePermissions(
+    'LIST_PAYSLIP',
+    'VIEW_PAYSLIP',
+    'LIST_PAYROLL_RUN',
+    'VIEW_PAYROLL_RUN',
+  )
   listPayslips(@Query() query: PayslipUtilityQueryDto) {
     return this.payslipsService.listUtility({
       search: query.search,
@@ -951,12 +960,7 @@ export class UtilitiesController {
    * Shops / branches dropdown.
    */
   @Get('shops')
-  @RequirePermissions(
-    'LIST_SHOP',
-    'VIEW_SHOP',
-    'CREATE_SHOP',
-    'UPDATE_SHOP',
-  )
+  @RequirePermissions('LIST_SHOP', 'VIEW_SHOP', 'CREATE_SHOP', 'UPDATE_SHOP')
   listShops(@Query() query: ShopsUtilityQueryDto) {
     return this.shopsService.listUtility({
       search: query.search,
@@ -1025,8 +1029,12 @@ export class UtilitiesController {
    * Accessible with VIEW_PERMISSION, CREATE_ROLE, or UPDATE_ROLE.
    */
   @Get('permissions')
-  @RequirePermissions('LIST_PERMISSION',
-    'VIEW_PERMISSION', 'CREATE_ROLE', 'UPDATE_ROLE')
+  @RequirePermissions(
+    'LIST_PERMISSION',
+    'VIEW_PERMISSION',
+    'CREATE_ROLE',
+    'UPDATE_ROLE',
+  )
   listPermissions(@Query() query: PermissionsUtilityQueryDto) {
     return this.rolesService.listPermissionsUtility(query.search);
   }
@@ -1240,10 +1248,9 @@ export class UtilitiesController {
     @Param('vehicleId', ParseUUIDPipe) vehicleId: string,
     @Query() query: VehicleDriversUtilityQueryDto,
   ) {
-    return this.assignedDriversService.listDriversUtilityForVehicle(
-      vehicleId,
-      { search: query.search },
-    );
+    return this.assignedDriversService.listDriversUtilityForVehicle(vehicleId, {
+      search: query.search,
+    });
   }
 
   /**
@@ -1558,12 +1565,7 @@ export class UtilitiesController {
    * All query params optional. No pagination.
    */
   @Get('trips/list')
-  @RequirePermissions(
-    'LIST_TRIP',
-    'VIEW_TRIP',
-    'CREATE_TRIP',
-    'UPDATE_TRIP',
-  )
+  @RequirePermissions('LIST_TRIP', 'VIEW_TRIP', 'CREATE_TRIP', 'UPDATE_TRIP')
   listTrips(@Query() query: TripListUtilityQueryDto) {
     return this.tripsService.listUtility({
       search: query.search,

@@ -6,9 +6,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * - inventory_logs (logType enum)
  * - stock_balances: nullable warehouseId + shopId (table already existed)
  */
-export class SecondaryInventoryLogsStockBalances1791370000001
-  implements MigrationInterface
-{
+export class SecondaryInventoryLogsStockBalances1791370000001 implements MigrationInterface {
   name = 'SecondaryInventoryLogsStockBalances1791370000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
@@ -159,9 +157,7 @@ export class SecondaryInventoryLogsStockBalances1791370000001
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(
-      `DROP INDEX IF EXISTS "IDX_stock_balances_shopId"`,
-    );
+    await queryRunner.query(`DROP INDEX IF EXISTS "IDX_stock_balances_shopId"`);
     await queryRunner.query(
       `DROP INDEX IF EXISTS "IDX_stock_balances_warehouseId"`,
     );

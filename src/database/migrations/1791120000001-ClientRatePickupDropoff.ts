@@ -8,9 +8,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  *
  * Existing rates cannot be mapped from city → locations, so rows are cleared.
  */
-export class ClientRatePickupDropoff1791120000001
-  implements MigrationInterface
-{
+export class ClientRatePickupDropoff1791120000001 implements MigrationInterface {
   name = 'ClientRatePickupDropoff1791120000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

@@ -5,9 +5,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * - driverId becomes nullable (system driver optional)
  * - driverName / driverPhone for manual drivers
  */
-export class BiltyTripDriverLooseCoupling1791460000001
-  implements MigrationInterface
-{
+export class BiltyTripDriverLooseCoupling1791460000001 implements MigrationInterface {
   name = 'BiltyTripDriverLooseCoupling1791460000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

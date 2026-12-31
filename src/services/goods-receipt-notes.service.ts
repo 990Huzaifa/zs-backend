@@ -4,7 +4,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, EntityManager, Repository, SelectQueryBuilder } from 'typeorm';
+import {
+  DataSource,
+  EntityManager,
+  Repository,
+  SelectQueryBuilder,
+} from 'typeorm';
 import {
   ChangeGrnStatusDto,
   CreateGrnDto,
@@ -111,7 +116,11 @@ export class GoodsReceiptNotesService {
         entityId: saved.id,
         record: saved.grnNo,
         description: `Created GRN ${saved.grnNo}`,
-        metadata: { status, purchaseOrderId: po.id, itemCount: normalized.length },
+        metadata: {
+          status,
+          purchaseOrderId: po.id,
+          itemCount: normalized.length,
+        },
       },
       activity,
     );
@@ -157,11 +166,7 @@ export class GoodsReceiptNotesService {
     return this.toResponse(await this.findByIdOrFail(id));
   }
 
-  async update(
-    id: string,
-    dto: UpdateGrnDto,
-    activity?: ActivityActorContext,
-  ) {
+  async update(id: string, dto: UpdateGrnDto, activity?: ActivityActorContext) {
     const grn = await this.findByIdOrFail(id);
     this.assertEditable(grn);
 
@@ -613,10 +618,7 @@ export class GoodsReceiptNotesService {
       // Also subtract other draft/pending GRN quantities for same PO item?
       // Doc: only approved GRN posts. Draft overlap is allowed but we warn
       // by checking other open GRNs to prevent over-commit.
-      const openCommitted = await this.sumOpenGrnQty(
-        poItem.id,
-        excludeGrnId,
-      );
+      const openCommitted = await this.sumOpenGrnQty(poItem.id, excludeGrnId);
       if (receivedQuantity + openCommitted > remaining + 1e-9) {
         throw new BadRequestException(
           `Received qty ${receivedQuantity} plus other open GRNs (${openCommitted}) exceeds remaining ${remaining} for ${poItem.itemName}`,

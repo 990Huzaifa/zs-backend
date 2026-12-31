@@ -341,9 +341,7 @@ export class SystemSettingService {
           ? current.autoCalculate
           : dto.autoCalculate,
       autoApprove:
-        dto.autoApprove === undefined
-          ? current.autoApprove
-          : dto.autoApprove,
+        dto.autoApprove === undefined ? current.autoApprove : dto.autoApprove,
       autoMarkPaid:
         dto.autoMarkPaid === undefined
           ? current.autoMarkPaid
@@ -476,8 +474,7 @@ export class SystemSettingService {
       await this.getDocumentOnlineVerificationSetting();
 
     const nextValue: DocumentOnlineVerificationSettingValue = {
-      enabled:
-        dto.enabled === undefined ? current.enabled : dto.enabled,
+      enabled: dto.enabled === undefined ? current.enabled : dto.enabled,
     };
 
     setting.value = nextValue;
@@ -547,7 +544,9 @@ export class SystemSettingService {
     }
 
     if (!setting.value || typeof setting.value !== 'object') {
-      throw new BadRequestException('Invalid business info system setting value');
+      throw new BadRequestException(
+        'Invalid business info system setting value',
+      );
     }
 
     return setting;
@@ -557,15 +556,12 @@ export class SystemSettingService {
    * Normalize BUSINESS_INFO jsonb — maps legacy `address` → `primaryAddress`
    * and fills missing `govtRegNo` / `secondaryAddress` with null.
    */
-  private normalizeBusinessInfoValue(
-    raw: unknown,
-  ): BusinessInfoSettingValue {
+  private normalizeBusinessInfoValue(raw: unknown): BusinessInfoSettingValue {
     const value = {
       ...((raw as Record<string, unknown> | null | undefined) ?? {}),
     } as Partial<BusinessInfoSettingValue> & { address?: string | null };
 
-    const primaryAddress =
-      value.primaryAddress ?? value.address ?? null;
+    const primaryAddress = value.primaryAddress ?? value.address ?? null;
     const { address: _legacyAddress, ...rest } = value;
 
     return {
@@ -591,9 +587,7 @@ export class SystemSettingService {
     }
 
     if (!setting.value || typeof setting.value !== 'object') {
-      throw new BadRequestException(
-        'Invalid maintenance system setting value',
-      );
+      throw new BadRequestException('Invalid maintenance system setting value');
     }
 
     return setting;

@@ -72,11 +72,7 @@ export class ClientsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateClientDto,
   ) {
-    return this.clientsService.update(
-      id,
-      dto,
-      buildActivityContext(user, req),
-    );
+    return this.clientsService.update(id, dto, buildActivityContext(user, req));
   }
 
   @Patch(':id/status')

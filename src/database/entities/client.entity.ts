@@ -53,7 +53,11 @@ export class Client {
   @Column({ type: 'int', nullable: true })
   paymentClearingDays?: number | null;
 
-  @Column({ type: 'enum', enum: ClientCategory, default: ClientCategory.COMPANY })
+  @Column({
+    type: 'enum',
+    enum: ClientCategory,
+    default: ClientCategory.COMPANY,
+  })
   category: ClientCategory;
 
   @Column()
@@ -407,31 +411,36 @@ export class ClientRate {
   @JoinColumn({ name: 'vehicleCapacityId' })
   vehicleCapacity?: VehicleCapacity | null;
 
-
-
   // route details means pickup and dropoff locations
   @Column({ type: 'uuid' })
   pickupLocationId: string;
 
-  @ManyToOne(() => ClientPickupLocation, (pickupLocation) => pickupLocation.id, {
-    onDelete: 'RESTRICT',
-  })
+  @ManyToOne(
+    () => ClientPickupLocation,
+    (pickupLocation) => pickupLocation.id,
+    {
+      onDelete: 'RESTRICT',
+    },
+  )
   @JoinColumn({ name: 'pickupLocationId' })
   pickupLocation: ClientPickupLocation;
 
   @Column({ type: 'uuid' })
   dropoffLocationId: string;
 
-  @ManyToOne(() => ClientDropoffLocation, (dropoffLocation) => dropoffLocation.id, {
-    onDelete: 'RESTRICT',
-  })
+  @ManyToOne(
+    () => ClientDropoffLocation,
+    (dropoffLocation) => dropoffLocation.id,
+    {
+      onDelete: 'RESTRICT',
+    },
+  )
   @JoinColumn({ name: 'dropoffLocationId' })
   dropoffLocation: ClientDropoffLocation;
 
-  
   // pricing details
-  
-  @Column({type: 'uuid'})
+
+  @Column({ type: 'uuid' })
   vendorProductId: string;
 
   @ManyToOne(() => VendorProduct, (vendorProduct) => vendorProduct.id, {
@@ -440,24 +449,23 @@ export class ClientRate {
   @JoinColumn({ name: 'vendorProductId' })
   vendorProduct: VendorProduct;
 
-  @Column({type: 'decimal', precision: 10, scale: 2})
+  @Column({ type: 'decimal', precision: 10, scale: 2 })
   fuelRate: string;
 
-  @Column({type: 'decimal', precision: 10, scale: 2})
+  @Column({ type: 'decimal', precision: 10, scale: 2 })
   freightRate: string;
 
   @Column({ type: 'decimal', precision: 10, scale: 2 })
   fixedRate: string;
 
-  @Column({type: 'decimal', precision: 10, scale: 2})
+  @Column({ type: 'decimal', precision: 10, scale: 2 })
   variableRate: string;
 
-  @Column({type: 'decimal', precision: 10, scale: 2})
+  @Column({ type: 'decimal', precision: 10, scale: 2 })
   fixedRatePercentage: string;
 
-  @Column({type: 'decimal', precision: 10, scale: 2})
+  @Column({ type: 'decimal', precision: 10, scale: 2 })
   variableRatePercentage: string;
-
 
   @Column({ type: 'date', nullable: true })
   effectiveFromDate?: Date | null;

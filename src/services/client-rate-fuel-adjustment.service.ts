@@ -160,8 +160,7 @@ export class ClientRateFuelAdjustmentService {
             fixedRate: rate.fixedRate,
             source,
           },
-          actorType:
-            source === 'cron' ? ActivityActorType.SYSTEM : undefined,
+          actorType: source === 'cron' ? ActivityActorType.SYSTEM : undefined,
         },
         source === 'cron' ? undefined : activity,
       );

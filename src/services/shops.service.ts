@@ -213,9 +213,7 @@ export class ShopsService {
   }
 
   /** Dropdown picker — id, label (= shopName), shopCode, branchCode. */
-  async listUtility(
-    opts: { search?: string; shopCategoryId?: string } = {},
-  ) {
+  async listUtility(opts: { search?: string; shopCategoryId?: string } = {}) {
     const qb = this.shopRepo
       .createQueryBuilder('shop')
       .select([

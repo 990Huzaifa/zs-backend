@@ -70,12 +70,8 @@ export class Notifications1789944000001 implements MigrationInterface {
       `DROP INDEX "public"."IDX_notification_recipients_user_read"`,
     );
     await queryRunner.query(`DROP TABLE "notification_recipients"`);
-    await queryRunner.query(
-      `DROP INDEX "public"."IDX_notifications_groupKey"`,
-    );
+    await queryRunner.query(`DROP INDEX "public"."IDX_notifications_groupKey"`);
     await queryRunner.query(`DROP TABLE "notifications"`);
-    await queryRunner.query(
-      `DROP TYPE "public"."notifications_severity_enum"`,
-    );
+    await queryRunner.query(`DROP TYPE "public"."notifications_severity_enum"`);
   }
 }

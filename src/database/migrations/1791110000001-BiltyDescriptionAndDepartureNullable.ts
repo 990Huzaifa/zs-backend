@@ -5,9 +5,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * - bilty.description → nullable
  * - bilty_loadings.departureDateTime → nullable
  */
-export class BiltyDescriptionAndDepartureNullable1791110000001
-  implements MigrationInterface
-{
+export class BiltyDescriptionAndDepartureNullable1791110000001 implements MigrationInterface {
   name = 'BiltyDescriptionAndDepartureNullable1791110000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

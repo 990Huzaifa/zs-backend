@@ -3,9 +3,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
 /**
  * vendor_invoices.proofImages (jsonb) — optional proof image keys/URLs.
  */
-export class VendorInvoiceProofImages1791440000001
-  implements MigrationInterface
-{
+export class VendorInvoiceProofImages1791440000001 implements MigrationInterface {
   name = 'VendorInvoiceProofImages1791440000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

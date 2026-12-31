@@ -34,7 +34,10 @@ import {
   PurchaseQuotationItemType,
   PurchaseQuotationStatus,
 } from '../database/entities/maintenance/purchase-quotation.entity';
-import { Vendor, VendorProduct } from '../database/entities/vendor/vendor.entity';
+import {
+  Vendor,
+  VendorProduct,
+} from '../database/entities/vendor/vendor.entity';
 import { ActivitiesService } from './activities.service';
 
 const STATUS_TRANSITIONS: Record<
@@ -82,7 +85,10 @@ export class PurchaseQuotationsService {
     private readonly activitiesService: ActivitiesService,
   ) {}
 
-  async create(dto: CreatePurchaseQuotationDto, activity?: ActivityActorContext) {
+  async create(
+    dto: CreatePurchaseQuotationDto,
+    activity?: ActivityActorContext,
+  ) {
     if (dto.jobCardId) await this.ensureJobCard(dto.jobCardId);
     await this.ensureVendor(dto.vendorId);
 
@@ -91,15 +97,17 @@ export class PurchaseQuotationsService {
       status !== PurchaseQuotationStatus.DRAFT &&
       status !== PurchaseQuotationStatus.SUBMITTED
     ) {
-      throw new BadRequestException(
-        'Create status must be draft or submitted',
-      );
+      throw new BadRequestException('Create status must be draft or submitted');
     }
 
     const normalizedItems = await this.normalizeItems(dto.items);
     const discountAmount = this.roundMoney(dto.discountAmount ?? 0);
     const taxAmount = this.roundMoney(dto.taxAmount ?? 0);
-    const totals = this.computeTotals(normalizedItems, discountAmount, taxAmount);
+    const totals = this.computeTotals(
+      normalizedItems,
+      discountAmount,
+      taxAmount,
+    );
 
     const quotationNo = await this.generateUniqueQuotationNo();
 
@@ -216,9 +224,7 @@ export class PurchaseQuotationsService {
       pq.quotationDate = this.toDateOnly(dto.quotationDate);
     }
     if (dto.validUntil !== undefined) {
-      pq.validUntil = dto.validUntil
-        ? this.toDateOnly(dto.validUntil)
-        : null;
+      pq.validUntil = dto.validUntil ? this.toDateOnly(dto.validUntil) : null;
     }
     if (dto.discountAmount !== undefined) {
       pq.discountAmount = this.roundMoney(dto.discountAmount);
@@ -815,9 +821,7 @@ export class PurchaseQuotationsService {
       });
       if (!existing) return code;
     }
-    throw new BadRequestException(
-      'Could not generate unique quotation number',
-    );
+    throw new BadRequestException('Could not generate unique quotation number');
   }
 
   private toResponse(pq: PurchaseQuotation) {

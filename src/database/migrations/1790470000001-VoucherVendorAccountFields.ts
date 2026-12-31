@@ -3,12 +3,13 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
 /**
  * Add nullable vendor bank account fields on vendor + maintenance vouchers.
  */
-export class VoucherVendorAccountFields1790470000001
-  implements MigrationInterface
-{
+export class VoucherVendorAccountFields1790470000001 implements MigrationInterface {
   name = 'VoucherVendorAccountFields1790470000001';
 
-  private readonly tables = ['vendor_vouchers', 'maintenance_vouchers'] as const;
+  private readonly tables = [
+    'vendor_vouchers',
+    'maintenance_vouchers',
+  ] as const;
 
   private readonly columns = [
     'vendorAccountTitle',

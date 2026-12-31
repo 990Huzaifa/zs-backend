@@ -8,9 +8,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * - Drop broker/transporter tables (+ cascades contacts/docs)
  * - Drop FKs; keep nullable uuid columns on bilty / bilty_freights for later client remap
  */
-export class RemoveBrokersAndTransporters1791020000001
-  implements MigrationInterface
-{
+export class RemoveBrokersAndTransporters1791020000001 implements MigrationInterface {
   name = 'RemoveBrokersAndTransporters1791020000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
@@ -140,8 +138,12 @@ export class RemoveBrokersAndTransporters1791020000001
     await queryRunner.query(`DROP TABLE IF EXISTS "broker_documents" CASCADE`);
     await queryRunner.query(`DROP TABLE IF EXISTS "broker_contacts" CASCADE`);
     await queryRunner.query(`DROP TABLE IF EXISTS "brokers" CASCADE`);
-    await queryRunner.query(`DROP TABLE IF EXISTS "transporter_documents" CASCADE`);
-    await queryRunner.query(`DROP TABLE IF EXISTS "transporter_contacts" CASCADE`);
+    await queryRunner.query(
+      `DROP TABLE IF EXISTS "transporter_documents" CASCADE`,
+    );
+    await queryRunner.query(
+      `DROP TABLE IF EXISTS "transporter_contacts" CASCADE`,
+    );
     await queryRunner.query(`DROP TABLE IF EXISTS "transporters" CASCADE`);
 
     // ── Delete broker profile users ───────────────────────────────────
@@ -153,7 +155,9 @@ export class RemoveBrokersAndTransporters1791020000001
     await queryRunner.query(`DROP TABLE IF EXISTS "_broker_user_ids"`);
 
     // ── Drop status enums ─────────────────────────────────────────────
-    await queryRunner.query(`DROP TYPE IF EXISTS "public"."brokers_status_enum"`);
+    await queryRunner.query(
+      `DROP TYPE IF EXISTS "public"."brokers_status_enum"`,
+    );
     await queryRunner.query(
       `DROP TYPE IF EXISTS "public"."transporters_status_enum"`,
     );

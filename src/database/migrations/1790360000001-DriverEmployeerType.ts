@@ -16,8 +16,6 @@ export class DriverEmployeerType1790360000001 implements MigrationInterface {
     await queryRunner.query(
       `ALTER TABLE "drivers" DROP COLUMN "employeerType"`,
     );
-    await queryRunner.query(
-      `DROP TYPE "public"."drivers_employeertype_enum"`,
-    );
+    await queryRunner.query(`DROP TYPE "public"."drivers_employeertype_enum"`);
   }
 }

@@ -4,7 +4,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, EntityManager, Repository, SelectQueryBuilder } from 'typeorm';
+import {
+  DataSource,
+  EntityManager,
+  Repository,
+  SelectQueryBuilder,
+} from 'typeorm';
 import {
   ChangeContraVoucherStatusDto,
   ContraVoucherListQueryDto,
@@ -206,7 +211,8 @@ export class ContraVouchersService {
 
     if (dto.fromAccId !== undefined) voucher.fromAccId = dto.fromAccId;
     if (dto.toAccId !== undefined) voucher.toAccId = dto.toAccId;
-    if (dto.paymentMethod !== undefined) voucher.paymentMethod = dto.paymentMethod;
+    if (dto.paymentMethod !== undefined)
+      voucher.paymentMethod = dto.paymentMethod;
     if (dto.paymentDate !== undefined) {
       voucher.paymentDate = this.toDateOnly(dto.paymentDate);
     }
@@ -424,10 +430,7 @@ export class ContraVouchersService {
     );
   }
 
-  private assertStatusTransition(
-    current: VoucherStatus,
-    next: VoucherStatus,
-  ) {
+  private assertStatusTransition(current: VoucherStatus, next: VoucherStatus) {
     if (current === next) {
       throw new BadRequestException(`Voucher is already ${current}`);
     }
@@ -440,10 +443,7 @@ export class ContraVouchersService {
       );
     }
     // PENDING → PAID | CANCELLED only
-    if (
-      next !== VoucherStatus.PAID &&
-      next !== VoucherStatus.CANCELLED
-    ) {
+    if (next !== VoucherStatus.PAID && next !== VoucherStatus.CANCELLED) {
       throw new BadRequestException(
         'Pending vouchers can only move to PAID or CANCELLED',
       );
@@ -452,9 +452,7 @@ export class ContraVouchersService {
 
   private async validateAccounts(fromAccId: string, toAccId: string) {
     if (fromAccId === toAccId) {
-      throw new BadRequestException(
-        'From and to accounts must be different',
-      );
+      throw new BadRequestException('From and to accounts must be different');
     }
 
     const [fromAcc, toAcc] = await Promise.all([
@@ -474,9 +472,7 @@ export class ContraVouchersService {
       );
     }
     if (!toAcc.isPostable) {
-      throw new BadRequestException(
-        `To account ${toAcc.code} is not postable`,
-      );
+      throw new BadRequestException(`To account ${toAcc.code} is not postable`);
     }
   }
 

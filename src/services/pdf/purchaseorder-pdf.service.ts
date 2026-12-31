@@ -191,7 +191,11 @@ export class PurchaseOrderPdfService {
 
     // Items table
     const cols = [
-      { x: MAINT_MARGIN, w: contentW * 0.54, label: 'Item # / Item description' },
+      {
+        x: MAINT_MARGIN,
+        w: contentW * 0.54,
+        label: 'Item # / Item description',
+      },
       {
         x: MAINT_MARGIN + contentW * 0.54,
         w: contentW * 0.12,

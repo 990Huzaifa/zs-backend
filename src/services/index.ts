@@ -51,6 +51,7 @@ export { BiltysService } from '../services/biltys.service';
 export { BiltyFreightsService } from '../services/bilty-freights.service';
 export { BiltyPdfService } from './pdf/bilty-pdf.service';
 export { InvoicePdfService } from './pdf/invoice-pdf.service';
+export { VendorInvoicePdfService } from './pdf/vendor-invoice-pdf.service';
 export { JobCardPdfService } from './pdf/jobcard-pdf.service';
 export { PurchaseOrderPdfService } from './pdf/purchaseorder-pdf.service';
 export { PurchaseQuotationPdfService } from './pdf/purchase-quotation-pdf.service';

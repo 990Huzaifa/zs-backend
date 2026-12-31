@@ -39,10 +39,7 @@ export class ClientRatesController {
     @Req() req: Request,
     @Body() dto: CreateClientRateDto,
   ) {
-    return this.clientRatesService.create(
-      dto,
-      buildActivityContext(user, req),
-    );
+    return this.clientRatesService.create(dto, buildActivityContext(user, req));
   }
 
   @Post('bulk')
@@ -117,9 +114,6 @@ export class ClientRatesController {
     @Req() req: Request,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    return this.clientRatesService.remove(
-      id,
-      buildActivityContext(user, req),
-    );
+    return this.clientRatesService.remove(id, buildActivityContext(user, req));
   }
 }

@@ -285,9 +285,7 @@ export class AssignedDriversService {
       row.driverType = dto.driverType;
     }
     if (dto.assignedDate !== undefined) {
-      row.assignedDate = dto.assignedDate
-        ? new Date(dto.assignedDate)
-        : null;
+      row.assignedDate = dto.assignedDate ? new Date(dto.assignedDate) : null;
     }
     if (dto.name !== undefined) row.name = dto.name?.trim() || null;
     if (dto.phone !== undefined) row.phone = dto.phone?.trim() || null;

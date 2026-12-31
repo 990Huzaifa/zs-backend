@@ -170,9 +170,7 @@ export class EmployeeCurrentShift1790880000001 implements MigrationInterface {
     await queryRunner.query(
       `ALTER TABLE "attendances" DROP CONSTRAINT IF EXISTS "FK_attendances_shift"`,
     );
-    await queryRunner.query(
-      `DROP INDEX IF EXISTS "IDX_attendances_shift_id"`,
-    );
+    await queryRunner.query(`DROP INDEX IF EXISTS "IDX_attendances_shift_id"`);
     await queryRunner.query(
       `ALTER TABLE "attendances" DROP COLUMN IF EXISTS "policySnapshot"`,
     );

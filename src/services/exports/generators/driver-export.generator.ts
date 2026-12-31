@@ -173,7 +173,10 @@ export class DriverExportGenerator {
     } else if (mode === ExportMode.DETAIL_PAGES) {
       for (const driver of drivers) {
         const sheet = workbook.addWorksheet(
-          this.safeSheetName(driver.user?.code || driver.user?.name || driver.id, workbook),
+          this.safeSheetName(
+            driver.user?.code || driver.user?.name || driver.id,
+            workbook,
+          ),
         );
         this.writeDetailSheet(sheet, driver);
         this.autoWidth(sheet);
@@ -181,7 +184,10 @@ export class DriverExportGenerator {
     } else {
       for (const driver of drivers) {
         const sheet = workbook.addWorksheet(
-          this.safeSheetName(driver.user?.code || driver.user?.name || driver.id, workbook),
+          this.safeSheetName(
+            driver.user?.code || driver.user?.name || driver.id,
+            workbook,
+          ),
         );
         this.writeDocumentsSheet(sheet, driver);
         this.autoWidth(sheet);
@@ -342,9 +348,13 @@ export class DriverExportGenerator {
     ]);
     sheet.addRow([]);
     sheet.addRow(['Documents']).font = { bold: true };
-    sheet
-      .addRow(['Name', 'Doc Type', 'Validity', 'Uploaded At', 'File Present'])
-      .font = { bold: true };
+    sheet.addRow([
+      'Name',
+      'Doc Type',
+      'Validity',
+      'Uploaded At',
+      'File Present',
+    ]).font = { bold: true };
 
     const docs = driver.documents ?? [];
     if (docs.length === 0) {
@@ -390,14 +400,16 @@ export class DriverExportGenerator {
 
     const startTable = (): number => {
       doc.addPage({ size: 'A4', layout: 'landscape', margin: MARGIN });
-      let y = this.drawListBrandHeader(
-        doc,
-        branding,
-        logoBuf,
-        reportDateLabel,
-      );
+      let y = this.drawListBrandHeader(doc, branding, logoBuf, reportDateLabel);
       y = this.drawListSummaryBar(doc, y, contentW, drivers.length);
-      return this.drawListTableHeader(doc, y, headers, colW, colPad, headerRowH);
+      return this.drawListTableHeader(
+        doc,
+        y,
+        headers,
+        colW,
+        colPad,
+        headerRowH,
+      );
     };
 
     let y = startTable();
@@ -413,9 +425,7 @@ export class DriverExportGenerator {
       }
 
       const licenseNo = (d.licenseNo ?? '').trim() || '—';
-      const licenseType = d.licenseType
-        ? String(d.licenseType as DriverLicenseType)
-        : '—';
+      const licenseType = d.licenseType ? String(d.licenseType) : '—';
       const cells: Array<{ text: string; sub?: string }> = [
         { text: String(idx + 1) },
         { text: d.user?.code ?? '—' },
@@ -433,7 +443,7 @@ export class DriverExportGenerator {
         if (cell.sub) {
           doc
             .fillColor(VALUE)
-        .font('Helvetica-Bold')
+            .font('Helvetica-Bold')
             .fontSize(8)
             .text(this.clip(cell.text, 22), x + colPad, y + 5, {
               width: w - colPad * 2,
@@ -477,13 +487,7 @@ export class DriverExportGenerator {
     const range = doc.bufferedPageRange();
     for (let i = 0; i < range.count; i++) {
       doc.switchToPage(range.start + i);
-      this.drawListFooter(
-        doc,
-        branding,
-        reportDateLabel,
-        i + 1,
-        range.count,
-      );
+      this.drawListFooter(doc, branding, reportDateLabel, i + 1, range.count);
     }
   }
 
@@ -627,10 +631,15 @@ export class DriverExportGenerator {
       .fillColor(MUTED)
       .font('Helvetica')
       .fontSize(7.5)
-      .text('List of all registered drivers in the system.', MARGIN + 40, y + 21, {
-        width: 360,
-        lineBreak: false,
-      });
+      .text(
+        'List of all registered drivers in the system.',
+        MARGIN + 40,
+        y + 21,
+        {
+          width: 360,
+          lineBreak: false,
+        },
+      );
 
     // Total drivers badge
     const badgeW = 110;
@@ -674,13 +683,13 @@ export class DriverExportGenerator {
 
     let x = MARGIN;
     doc.fillColor(NAVY).font('Helvetica-Bold').fontSize(8);
-      headers.forEach((h, i) => {
+    headers.forEach((h, i) => {
       doc.text(h, x + colPad, y + 7, {
         width: colW[i] - colPad * 2,
         lineBreak: false,
       });
-        x += colW[i];
-      });
+      x += colW[i];
+    });
 
     return y + headerRowH;
   }
@@ -720,7 +729,7 @@ export class DriverExportGenerator {
       .lineTo(MARGIN + contentW, footerTop)
       .strokeColor(BORDER)
       .lineWidth(0.75)
-        .stroke();
+      .stroke();
 
     const metaY = footerTop + 6;
     const col = contentW / 3;
@@ -935,8 +944,8 @@ export class DriverExportGenerator {
       .text(branding.name.toUpperCase(), brandX, top + 4, {
         width: brandW,
         lineBreak: false,
-          ellipsis: true,
-        });
+        ellipsis: true,
+      });
     if (branding.tagLine) {
       doc
         .fillColor('#5b8def')
@@ -1052,12 +1061,7 @@ export class DriverExportGenerator {
       ['CNIC', driver.cnicNo ?? '—'],
       ['Type', typeLabel],
       ['License No', driver.licenseNo ?? '—'],
-      [
-        'License Type',
-        driver.licenseType
-          ? String(driver.licenseType as DriverLicenseType)
-          : '—',
-      ],
+      ['License Type', driver.licenseType ? String(driver.licenseType) : '—'],
       ['Employeer', employer],
       ['Joining Date', this.fmtDisplayDate(driver.joiningDate)],
       ['Status', status],
@@ -1092,14 +1096,14 @@ export class DriverExportGenerator {
           .fill('#dcfce7');
         doc
           .fillColor('#166534')
-      .font('Helvetica-Bold')
+          .font('Helvetica-Bold')
           .fontSize(7)
           .text(value, x + pad + labelW + 8, rowY + 7, {
             width: vw - 8,
             lineBreak: false,
             ellipsis: true,
           });
-    } else {
+      } else {
         doc
           .fillColor(VALUE)
           .font('Helvetica-Bold')
@@ -1153,7 +1157,7 @@ export class DriverExportGenerator {
 
     drivers.forEach((driver, index) => {
       const code = driver.user?.code ?? driver.id;
-    const name = driver.user?.name ?? 'Driver';
+      const name = driver.user?.name ?? 'Driver';
       const title = `Documents — ${code}`;
       const subtitle = `#${index + 1} · ${name} · ${driver.phone ?? driver.user?.phone ?? '—'} · ${DRIVER_TYPE_LABELS[driver.driverType] ?? driver.driverType}`;
       const docs = driver.documents ?? [];
@@ -1193,7 +1197,7 @@ export class DriverExportGenerator {
         doc
           .fillColor(MUTED)
           .font('Helvetica')
-      .fontSize(9)
+          .fontSize(9)
           .text('No documents', MARGIN + colPad, y + 10);
         return;
       }
@@ -1214,7 +1218,7 @@ export class DriverExportGenerator {
         // Name
         doc
           .fillColor(VALUE)
-      .font('Helvetica')
+          .font('Helvetica')
           .fontSize(8)
           .text(this.clip(d.name ?? '—', 36), MARGIN + colPad, y + 8, {
             width: colW[0] - colPad * 2,
@@ -1227,35 +1231,28 @@ export class DriverExportGenerator {
         const typeMaxW = colW[1] - colPad * 2;
         const typeText = this.clip(typeLabel, 22);
         doc.font('Helvetica-Bold').fontSize(6.5);
-        const typeTextW = Math.min(
-          doc.widthOfString(typeText) + 10,
-          typeMaxW,
-        );
-        doc
-          .roundedRect(typeX, y + 6, typeTextW, 14, 7)
-          .fill(badge.bg);
-        doc
-          .fillColor(badge.fg)
-          .text(typeText, typeX + 5, y + 9, {
-            width: typeTextW - 10,
-            lineBreak: false,
-            ellipsis: true,
-          });
+        const typeTextW = Math.min(doc.widthOfString(typeText) + 10, typeMaxW);
+        doc.roundedRect(typeX, y + 6, typeTextW, 14, 7).fill(badge.bg);
+        doc.fillColor(badge.fg).text(typeText, typeX + 5, y + 9, {
+          width: typeTextW - 10,
+          lineBreak: false,
+          ellipsis: true,
+        });
 
         // Validity
         doc
           .fillColor(VALUE)
           .font('Helvetica')
           .fontSize(8)
-      .text(
+          .text(
             this.fmtDisplayDate(d.validity),
             MARGIN + colW[0] + colW[1] + colPad,
             y + 8,
             { width: colW[2] - colPad * 2, lineBreak: false, ellipsis: true },
-      );
+          );
 
         // Uploaded
-    doc.text(
+        doc.text(
           this.fmtDisplayDate(d.createdAt),
           MARGIN + colW[0] + colW[1] + colW[2] + colPad,
           y + 8,
@@ -1339,8 +1336,8 @@ export class DriverExportGenerator {
       .text(branding.name.toUpperCase(), brandX, top + 6, {
         width: brandW,
         lineBreak: false,
-          ellipsis: true,
-        });
+        ellipsis: true,
+      });
     if (branding.tagLine) {
       doc
         .fillColor('#5b8def')
@@ -1434,9 +1431,7 @@ export class DriverExportGenerator {
     const iconX = MARGIN + 8;
     const iconY = y + 8;
     doc.roundedRect(iconX, iconY, 24, 24, 4).fill(GREEN);
-    doc
-      .roundedRect(iconX + 7, iconY + 6, 10, 12, 1.5)
-      .fill('#ffffff');
+    doc.roundedRect(iconX + 7, iconY + 6, 10, 12, 1.5).fill('#ffffff');
 
     doc
       .fillColor(NAVY)
@@ -1515,10 +1510,7 @@ export class DriverExportGenerator {
     return DOC_TYPE_BADGE_COLORS[hash % DOC_TYPE_BADGE_COLORS.length];
   }
 
-  private safeSheetName(
-    baseLabel: string,
-    workbook: ExcelJS.Workbook,
-  ): string {
+  private safeSheetName(baseLabel: string, workbook: ExcelJS.Workbook): string {
     const base = baseLabel.replace(/[\\/*?:\[\]]/g, '_').slice(0, 28);
     let name = base || 'Sheet';
     let i = 1;

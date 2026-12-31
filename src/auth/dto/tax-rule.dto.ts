@@ -20,10 +20,7 @@ import {
 } from '../../database/entities/tax-rule.entity';
 
 export type TaxRuleDisplayStatus =
-  | 'ACTIVE'
-  | 'INACTIVE'
-  | 'EXPIRED'
-  | 'UPCOMING';
+  'ACTIVE' | 'INACTIVE' | 'EXPIRED' | 'UPCOMING';
 
 export class CreateTaxRuleDto {
   @IsEnum(TaxRuleType)

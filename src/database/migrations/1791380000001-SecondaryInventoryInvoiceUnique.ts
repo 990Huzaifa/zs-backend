@@ -3,9 +3,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
 /**
  * secondary_inventory.InvoiceNo must be unique (form live-check + create).
  */
-export class SecondaryInventoryInvoiceUnique1791380000001
-  implements MigrationInterface
-{
+export class SecondaryInventoryInvoiceUnique1791380000001 implements MigrationInterface {
   name = 'SecondaryInventoryInvoiceUnique1791380000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

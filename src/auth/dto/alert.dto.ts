@@ -7,10 +7,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import {
-  AlertStatus,
-  AlertType,
-} from '../../database/entities/alert.entity';
+import { AlertStatus, AlertType } from '../../database/entities/alert.entity';
 import { NotificationSeverity } from '../../database/entities/notification.entity';
 
 export class AlertListQueryDto {

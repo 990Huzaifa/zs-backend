@@ -459,8 +459,9 @@ export class VendorRatesService {
     const qb = this.rateRepo
       .createQueryBuilder('rate')
       .leftJoinAndSelect('rate.vendor', 'vendor')
-      .leftJoinAndSelect('vendor.city', 'vendorCity')
-      .leftJoinAndSelect('vendor.state', 'vendorState')
+      .leftJoinAndSelect('vendor.locations', 'vendorLocation')
+      .leftJoinAndSelect('vendorLocation.city', 'vendorCity')
+      .leftJoinAndSelect('vendorLocation.state', 'vendorState')
       .leftJoinAndSelect('rate.product', 'product')
       .orderBy('rate.createdAt', 'DESC');
 
@@ -538,11 +539,7 @@ export class VendorRatesService {
       .createQueryBuilder('product')
       .innerJoin('product.rates', 'rate')
       .where('rate.vendorId = :vendorId', { vendorId })
-      .select([
-        'product.id',
-        'product.name',
-        'product.description',
-      ])
+      .select(['product.id', 'product.name', 'product.description'])
       .distinct(true)
       .orderBy('product.name', 'ASC');
 
@@ -609,7 +606,9 @@ export class VendorRatesService {
     productId: string,
     opts: { date: string; vendorId?: string },
   ) {
-    const product = await this.productRepo.findOne({ where: { id: productId } });
+    const product = await this.productRepo.findOne({
+      where: { id: productId },
+    });
     if (!product) {
       throw new NotFoundException('Vendor product not found');
     }
@@ -979,7 +978,10 @@ export class VendorRatesService {
       promoted.changed &&
       (wasActive || promoted.rate.status === RateStatus.ACTIVE)
     ) {
-      await this.syncClientRatesForProducts([promoted.rate.productId], activity);
+      await this.syncClientRatesForProducts(
+        [promoted.rate.productId],
+        activity,
+      );
     }
 
     // Re-read — promote may have removed/swapped this log.
@@ -1040,7 +1042,10 @@ export class VendorRatesService {
       promoted.changed &&
       (wasActive || promoted.rate.status === RateStatus.ACTIVE)
     ) {
-      await this.syncClientRatesForProducts([promoted.rate.productId], activity);
+      await this.syncClientRatesForProducts(
+        [promoted.rate.productId],
+        activity,
+      );
     }
 
     return { message: 'Vendor rate log deleted' };
@@ -1070,10 +1075,7 @@ export class VendorRatesService {
 
     const nextVendorId = rate.vendorId;
     const nextProductId = rate.productId;
-    if (
-      dto.vendorId !== undefined ||
-      dto.productId !== undefined
-    ) {
+    if (dto.vendorId !== undefined || dto.productId !== undefined) {
       await this.ensureUniqueRate(nextVendorId, nextProductId, id);
     }
 
@@ -1094,11 +1096,7 @@ export class VendorRatesService {
     await this.rateRepo.save(rate);
 
     if (priceChanged) {
-      await this.writeLog(
-        rate.id,
-        previousPrice,
-        previousEffectiveFromDate,
-      );
+      await this.writeLog(rate.id, previousPrice, previousEffectiveFromDate);
     }
 
     // If edit moved the rate date behind a log, promote the latest log segment.
@@ -1231,9 +1229,7 @@ export class VendorRatesService {
     },
   ): string {
     const vendorLabel =
-      rate.vendor?.vendorName?.trim() ||
-      rate.vendor?.ownerName?.trim() ||
-      null;
+      rate.vendor?.vendorName?.trim() || rate.vendor?.ownerName?.trim() || null;
     const parts = [
       vendorLabel,
       rate.product?.name,
@@ -1289,9 +1285,7 @@ export class VendorRatesService {
     await this.upsertLogByDate(
       vendorRateId,
       previousPrice,
-      effectiveFromDate
-        ? String(effectiveFromDate).slice(0, 10)
-        : null,
+      effectiveFromDate ? String(effectiveFromDate).slice(0, 10) : null,
     );
 
     await this.pruneOldLogs(vendorRateId);
@@ -1374,7 +1368,10 @@ export class VendorRatesService {
   /**
    * Due SCHEDULED → ACTIVE when effectiveFromDate <= today.
    */
-  private applyDueActiveStatus(rate: VendorRate, today = this.todayUtc()): void {
+  private applyDueActiveStatus(
+    rate: VendorRate,
+    today = this.todayUtc(),
+  ): void {
     if (
       rate.status === RateStatus.SCHEDULED &&
       String(rate.effectiveFromDate).slice(0, 10) <= today
@@ -1534,7 +1531,7 @@ export class VendorRatesService {
     const rate = await this.rateRepo.findOne({
       where: { id },
       relations: {
-        vendor: { city: true, state: true },
+        vendor: { locations: { city: true, state: true } },
         product: true,
       },
     });
@@ -1564,9 +1561,7 @@ export class VendorRatesService {
     return price.toFixed(2);
   }
 
-  private normalizeOptionalText(
-    value?: string | null,
-  ): string | null {
+  private normalizeOptionalText(value?: string | null): string | null {
     if (value === undefined || value === null || value.trim() === '') {
       return null;
     }

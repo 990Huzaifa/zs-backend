@@ -432,9 +432,7 @@ export class MaintenanceInventoryService {
       }
 
       if (!dto.batchId) {
-        throw new BadRequestException(
-          'batchId is required for adjustment_out',
-        );
+        throw new BadRequestException('batchId is required for adjustment_out');
       }
       return this.postStockOut(manager, {
         productId: dto.productId,
@@ -534,8 +532,7 @@ export class MaintenanceInventoryService {
       manager.create(MaintenanceStockLog, {
         productId: params.productId,
         batchId: batch?.id ?? null,
-        movementType:
-          params.movementType ?? MaintenanceStockMovementType.IN,
+        movementType: params.movementType ?? MaintenanceStockMovementType.IN,
         referenceType:
           params.referenceType ?? MaintenanceStockReferenceType.GRN,
         quantity: qty,
@@ -603,8 +600,7 @@ export class MaintenanceInventoryService {
       manager.create(MaintenanceStockLog, {
         productId: params.productId,
         batchId: batch.id,
-        movementType:
-          params.movementType ?? MaintenanceStockMovementType.OUT,
+        movementType: params.movementType ?? MaintenanceStockMovementType.OUT,
         referenceType:
           params.referenceType ?? MaintenanceStockReferenceType.JOB_CARD,
         quantity: qty,

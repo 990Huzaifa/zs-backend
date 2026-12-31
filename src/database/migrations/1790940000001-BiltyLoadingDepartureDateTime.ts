@@ -4,9 +4,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * - Rename bilty_loadings.loadingDate → departureDateTime (date → timestamp, data kept).
  * - Add optional bilty.remarks.
  */
-export class BiltyLoadingDepartureDateTime1790940000001
-  implements MigrationInterface
-{
+export class BiltyLoadingDepartureDateTime1790940000001 implements MigrationInterface {
   name = 'BiltyLoadingDepartureDateTime1790940000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

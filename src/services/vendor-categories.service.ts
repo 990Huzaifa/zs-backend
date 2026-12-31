@@ -41,7 +41,9 @@ export class VendorCategoriesService {
     activity?: ActivityActorContext,
   ): Promise<VendorCategory & { vendorCount: number }> {
     const name = dto.name.trim();
-    const slug = (dto.slug?.trim() ? dto.slug.trim() : slugFromName(name)).toLowerCase();
+    const slug = (
+      dto.slug?.trim() ? dto.slug.trim() : slugFromName(name)
+    ).toLowerCase();
     if (!slug) {
       throw new BadRequestException('Slug could not be generated from name');
     }

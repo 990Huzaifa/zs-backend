@@ -189,18 +189,13 @@ export class StockEntriesService {
         returnedCartons: 0,
       });
     }
-    balance.avaiableCartons =
-      (balance.avaiableCartons ?? 0) + opts.available;
-    balance.damagedCartons =
-      (balance.damagedCartons ?? 0) + opts.damaged;
-    balance.returnedCartons =
-      (balance.returnedCartons ?? 0) + opts.returned;
+    balance.avaiableCartons = (balance.avaiableCartons ?? 0) + opts.available;
+    balance.damagedCartons = (balance.damagedCartons ?? 0) + opts.damaged;
+    balance.returnedCartons = (balance.returnedCartons ?? 0) + opts.returned;
     await stockRepo.save(balance);
   }
 
-  private normalizeProofImages(
-    value?: string[] | null,
-  ): string[] | null {
+  private normalizeProofImages(value?: string[] | null): string[] | null {
     if (value === undefined || value === null) return null;
     const cleaned = value.map((v) => v.trim()).filter(Boolean);
     return cleaned.length ? cleaned : null;
@@ -245,9 +240,7 @@ export class StockEntriesService {
             deliveryChallanNumber: bilty?.deliveryChallanNumber ?? null,
             biltyCode: bilty?.code ?? null,
             primaryVehicle:
-              bilty?.vehicle?.regNo
-              ?? bilty?.vehicleRegistrationNumber
-              ?? null,
+              bilty?.vehicle?.regNo ?? bilty?.vehicleRegistrationNumber ?? null,
             warehouseName: warehouse?.client?.companyName ?? null,
           }
         : null,

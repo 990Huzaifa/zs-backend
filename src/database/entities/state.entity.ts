@@ -10,7 +10,7 @@ import {
 } from 'typeorm';
 import { Country } from './country.entity';
 import { City } from './city.entity';
-import { Vendor } from './vendor/vendor.entity';
+import { VendorLocation } from './vendor/vendor.entity';
 
 @Entity({ name: 'states' })
 export class State {
@@ -44,7 +44,6 @@ export class State {
   @UpdateDateColumn()
   updatedAt: Date;
 
-
-  @OneToMany(() => Vendor, (vendor) => vendor.state)
-  vendors: Vendor[];
+  @OneToMany(() => VendorLocation, (location) => location.state)
+  vendorLocations: VendorLocation[];
 }

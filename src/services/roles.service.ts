@@ -126,10 +126,7 @@ export class RolesService {
       role.isActive = dto.isActive;
     }
     if (dto.permissionIds !== undefined) {
-      role.permissions = await this.resolvePermissions(
-        dto.permissionIds,
-        true,
-      );
+      role.permissions = await this.resolvePermissions(dto.permissionIds, true);
     }
 
     await this.roleRepo.save(role);
@@ -168,8 +165,7 @@ export class RolesService {
     if (q) {
       permissions = permissions.filter(
         (p) =>
-          p.code.toLowerCase().includes(q) ||
-          p.name.toLowerCase().includes(q),
+          p.code.toLowerCase().includes(q) || p.name.toLowerCase().includes(q),
       );
     }
 

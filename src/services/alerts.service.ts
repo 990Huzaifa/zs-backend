@@ -432,11 +432,7 @@ export class AlertsService {
         entityId: driver.id,
         dueAt,
         title: `Driver license expiring: ${driverName}`,
-        message: this.buildExpiryMessage(
-          `${driverName} license`,
-          dueAt,
-          today,
-        ),
+        message: this.buildExpiryMessage(`${driverName} license`, dueAt, today),
         actionUrl: `/drivers/${driver.id}`,
         metadata: {
           driverId: driver.id,

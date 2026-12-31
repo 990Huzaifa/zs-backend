@@ -176,11 +176,7 @@ export class BiltysController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateBiltyDto,
   ) {
-    return this.biltysService.update(
-      id,
-      dto,
-      buildActivityContext(user, req),
-    );
+    return this.biltysService.update(id, dto, buildActivityContext(user, req));
   }
 
   @Patch(':id/status')

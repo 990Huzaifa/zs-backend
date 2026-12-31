@@ -5,15 +5,17 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, FindOptionsWhere, ILike, Repository } from 'typeorm';
+import { Brackets, DataSource, EntityManager, Repository } from 'typeorm';
 import {
   ChangeVendorStatusDto,
   CreateVendorBankDto,
   CreateVendorContactDto,
   CreateVendorDto,
+  CreateVendorLocationDto,
   UpdateVendorBankDto,
   UpdateVendorContactDto,
   UpdateVendorDto,
+  UpdateVendorLocationDto,
   VendorListQueryDto,
 } from '../auth/dto/vendor.dto';
 import { ActivityActorContext } from '../common/activity/activity-context';
@@ -30,6 +32,7 @@ import {
   VendorBank,
   VendorCategory,
   VendorContact,
+  VendorLocation,
   VendorStatus,
 } from '../database/entities/vendor/vendor.entity';
 import { ActivitiesService } from './activities.service';
@@ -46,6 +49,8 @@ export class VendorsService {
     private readonly contactRepo: Repository<VendorContact>,
     @InjectRepository(VendorBank)
     private readonly bankRepo: Repository<VendorBank>,
+    @InjectRepository(VendorLocation)
+    private readonly locationRepo: Repository<VendorLocation>,
     @InjectRepository(State)
     private readonly stateRepo: Repository<State>,
     @InjectRepository(City)
@@ -64,7 +69,10 @@ export class VendorsService {
     if (email) {
       await this.ensureUniqueEmail(email);
     }
-    await this.validateStateAndCity(dto.stateId, dto.cityId);
+    const locations = this.normalizeCreateLocations(dto);
+    for (const location of locations) {
+      await this.validateStateAndCity(location.stateId, location.cityId);
+    }
 
     const ownerName = dto.ownerName.trim();
     const vendorName = dto.vendorName?.trim() || null;
@@ -82,13 +90,21 @@ export class VendorsService {
           altPhone: dto.altPhone ?? null,
           taxStatus: dto.taxStatus,
           status: dto.status ?? VendorStatus.PENDING,
-          address: dto.address ?? null,
-          stateId: dto.stateId,
-          cityId: dto.cityId,
-          zipCode: dto.zipCode ?? null,
-          lat: dto.lat ?? null,
-          lng: dto.lng ?? null,
         }),
+      );
+
+      await manager.save(
+        locations.map((location) =>
+          manager.create(VendorLocation, {
+            vendorId: vendor.id,
+            address: this.nullableTrim(location.address),
+            stateId: location.stateId,
+            cityId: location.cityId,
+            zipCode: this.nullableTrim(location.zipCode),
+            lat: this.nullableTrim(location.lat),
+            lng: this.nullableTrim(location.lng),
+          }),
+        ),
       );
 
       await this.chartOfAccountsService.createLinkedLeaf(
@@ -123,7 +139,7 @@ export class VendorsService {
       activity,
     );
 
-    return vendor;
+    return this.serializeVendor(vendor);
   }
 
   async findAll(query: VendorListQueryDto) {
@@ -131,49 +147,69 @@ export class VendorsService {
     const limit = Math.min(100, Math.max(1, query.limit ?? 10));
     const skip = (page - 1) * limit;
 
-    const where: FindOptionsWhere<Vendor> = {};
+    const qb = this.vendorRepo
+      .createQueryBuilder('vendor')
+      .leftJoinAndSelect('vendor.vendorCategory', 'vendorCategory')
+      .leftJoinAndSelect('vendor.locations', 'location')
+      .leftJoinAndSelect('location.state', 'state')
+      .leftJoinAndSelect('location.city', 'city')
+      .orderBy('vendor.createdAt', 'DESC')
+      .addOrderBy('location.createdAt', 'ASC')
+      .addOrderBy('location.id', 'ASC')
+      .skip(skip)
+      .take(limit);
 
     if (query.status) {
-      where.status = query.status;
+      qb.andWhere('vendor.status = :status', { status: query.status });
     }
     if (query.taxStatus) {
-      where.taxStatus = query.taxStatus;
+      qb.andWhere('vendor.taxStatus = :taxStatus', {
+        taxStatus: query.taxStatus,
+      });
     }
     if (query.vendorCategoryId) {
-      where.vendorCategoryId = query.vendorCategoryId;
+      qb.andWhere('vendor.vendorCategoryId = :vendorCategoryId', {
+        vendorCategoryId: query.vendorCategoryId,
+      });
     }
     if (query.stateId !== undefined) {
-      where.stateId = query.stateId;
+      qb.andWhere(
+        `EXISTS (
+          SELECT 1 FROM vendor_locations vl
+          WHERE vl."vendorId" = vendor.id AND vl."stateId" = :stateId
+        )`,
+        { stateId: query.stateId },
+      );
     }
     if (query.cityId !== undefined) {
-      where.cityId = query.cityId;
+      qb.andWhere(
+        `EXISTS (
+          SELECT 1 FROM vendor_locations vl
+          WHERE vl."vendorId" = vendor.id AND vl."cityId" = :cityId
+        )`,
+        { cityId: query.cityId },
+      );
     }
 
     const search = query.search?.trim();
-    const whereClause: FindOptionsWhere<Vendor>[] | FindOptionsWhere<Vendor> =
-      search
-        ? [
-            { ...where, ownerName: ILike(`%${search}%`) },
-            { ...where, vendorName: ILike(`%${search}%`) },
-            { ...where, email: ILike(`%${search}%`) },
-            { ...where, phone: ILike(`%${search}%`) },
-          ]
-        : where;
+    if (search) {
+      qb.andWhere(
+        new Brackets((where) => {
+          where
+            .where('vendor.ownerName ILIKE :search', { search: `%${search}%` })
+            .orWhere('vendor.vendorName ILIKE :search', {
+              search: `%${search}%`,
+            })
+            .orWhere('vendor.email ILIKE :search', { search: `%${search}%` })
+            .orWhere('vendor.phone ILIKE :search', { search: `%${search}%` });
+        }),
+      );
+    }
 
-    const [data, total] = await this.vendorRepo.findAndCount({
-      where: whereClause,
-      relations: {
-        vendorCategory: true,
-        state: true,
-        city: true,
-      },
-      order: { createdAt: 'DESC' },
-      skip,
-      take: limit,
-    });
+    const [rows, total] = await qb.getManyAndCount();
 
     return {
-      data,
+      data: rows.map((vendor) => this.serializeVendor(vendor)),
       meta: {
         total,
         page,
@@ -184,7 +220,7 @@ export class VendorsService {
   }
 
   async findOne(id: string): Promise<Vendor> {
-    return this.findByIdOrFail(id, true);
+    return this.serializeVendor(await this.findByIdOrFail(id, true));
   }
 
   /**
@@ -199,20 +235,25 @@ export class VendorsService {
     const qb = this.vendorRepo
       .createQueryBuilder('vendor')
       .leftJoin('vendor.vendorCategory', 'category')
-      .leftJoin('vendor.city', 'city')
+      .leftJoin('vendor.locations', 'location')
+      .leftJoin('location.city', 'city')
       .select([
         'vendor.id',
         'vendor.ownerName',
         'vendor.vendorName',
         'vendor.status',
         'vendor.vendorCategoryId',
-        'vendor.cityId',
         'category.id',
         'category.name',
         'category.slug',
+        'location.id',
+        'location.cityId',
+        'location.createdAt',
         'city.id',
         'city.name',
       ])
+      .addOrderBy('location.createdAt', 'ASC')
+      .addOrderBy('location.id', 'ASC')
       .orderBy('vendor.vendorName', 'ASC')
       .addOrderBy('vendor.ownerName', 'ASC');
 
@@ -241,29 +282,37 @@ export class VendorsService {
 
     const rows = await qb.getMany();
     return {
-      data: rows.map((v) => ({
-        id: v.id,
-        label: this.getDisplayName(v.ownerName, v.vendorName),
-        ownerName: v.ownerName,
-        vendorName: v.vendorName ?? null,
-        status: v.status,
-        vendorCategoryId: v.vendorCategoryId,
-        vendorCategory: v.vendorCategory
-          ? {
-              id: v.vendorCategory.id,
-              name: v.vendorCategory.name,
-              slug: v.vendorCategory.slug,
-            }
-          : null,
-        cityId: v.cityId ?? null,
-        cityName: v.city?.name ?? null,
-        city: v.city
-          ? {
-              id: Number(v.city.id),
-              name: v.city.name,
-            }
-          : null,
-      })),
+      data: rows.map((v) => {
+        const primary = this.primaryLocation(v);
+        return {
+          id: v.id,
+          label: this.getDisplayName(v.ownerName, v.vendorName),
+          ownerName: v.ownerName,
+          vendorName: v.vendorName ?? null,
+          status: v.status,
+          vendorCategoryId: v.vendorCategoryId,
+          vendorCategory: v.vendorCategory
+            ? {
+                id: v.vendorCategory.id,
+                name: v.vendorCategory.name,
+                slug: v.vendorCategory.slug,
+              }
+            : null,
+          cityId: primary?.cityId ?? null,
+          cityName: primary?.city?.name ?? null,
+          city: primary?.city
+            ? {
+                id: Number(primary.city.id),
+                name: primary.city.name,
+              }
+            : null,
+          locations: (v.locations ?? []).map((location) => ({
+            id: location.id,
+            cityId: location.cityId,
+            cityName: location.city?.name ?? null,
+          })),
+        };
+      }),
     };
   }
 
@@ -272,7 +321,10 @@ export class VendorsService {
     dto: UpdateVendorDto,
     activity?: ActivityActorContext,
   ): Promise<Vendor> {
-    const vendor = await this.findByIdOrFail(id);
+    const vendor = await this.vendorRepo.findOne({ where: { id } });
+    if (!vendor) {
+      throw new NotFoundException('Vendor not found');
+    }
     const previousDisplayName = this.getDisplayName(
       vendor.ownerName,
       vendor.vendorName,
@@ -293,11 +345,6 @@ export class VendorsService {
       vendor.email = email;
     }
 
-    const nextStateId =
-      dto.stateId !== undefined ? dto.stateId : vendor.stateId;
-    const nextCityId = dto.cityId !== undefined ? dto.cityId : vendor.cityId;
-    await this.validateStateAndCity(nextStateId, nextCityId);
-
     if (dto.joiningDate !== undefined) {
       vendor.joiningDate = dto.joiningDate ? new Date(dto.joiningDate) : null;
     }
@@ -308,14 +355,22 @@ export class VendorsService {
     if (dto.phone !== undefined) vendor.phone = dto.phone;
     if (dto.altPhone !== undefined) vendor.altPhone = dto.altPhone;
     if (dto.taxStatus !== undefined) vendor.taxStatus = dto.taxStatus;
-    if (dto.address !== undefined) vendor.address = dto.address;
-    if (dto.stateId !== undefined) vendor.stateId = dto.stateId;
-    if (dto.cityId !== undefined) vendor.cityId = dto.cityId;
-    if (dto.zipCode !== undefined) vendor.zipCode = dto.zipCode;
-    if (dto.lat !== undefined) vendor.lat = dto.lat;
-    if (dto.lng !== undefined) vendor.lng = dto.lng;
 
-    await this.vendorRepo.save(vendor);
+    await this.dataSource.transaction(async (manager) => {
+      await manager.save(vendor);
+      if (dto.locations) {
+        await this.syncLocations(manager, id, dto.locations);
+      } else if (
+        dto.address !== undefined ||
+        dto.stateId !== undefined ||
+        dto.cityId !== undefined ||
+        dto.zipCode !== undefined ||
+        dto.lat !== undefined ||
+        dto.lng !== undefined
+      ) {
+        await this.updatePrimaryLocation(manager, id, dto);
+      }
+    });
 
     const nextDisplayName = this.getDisplayName(
       vendor.ownerName,
@@ -349,7 +404,7 @@ export class VendorsService {
       activity,
     );
 
-    return updated;
+    return this.serializeVendor(updated);
   }
 
   async changeStatus(
@@ -357,7 +412,10 @@ export class VendorsService {
     dto: ChangeVendorStatusDto,
     activity?: ActivityActorContext,
   ): Promise<Vendor> {
-    const vendor = await this.findByIdOrFail(id);
+    const vendor = await this.vendorRepo.findOne({ where: { id } });
+    if (!vendor) {
+      throw new NotFoundException('Vendor not found');
+    }
     const previousStatus = vendor.status;
     vendor.status = dto.status;
     await this.vendorRepo.save(vendor);
@@ -383,7 +441,132 @@ export class VendorsService {
       activity,
     );
 
-    return updated;
+    return this.serializeVendor(updated);
+  }
+
+  // ── Locations ─────────────────────────────────────────────
+
+  async listLocations(vendorId: string) {
+    await this.ensureVendorExists(vendorId);
+    return this.locationRepo.find({
+      where: { vendorId },
+      relations: { state: true, city: true },
+      order: { createdAt: 'ASC', id: 'ASC' },
+    });
+  }
+
+  async findLocation(vendorId: string, locationId: string) {
+    return this.findLocationOrFail(vendorId, locationId);
+  }
+
+  async createLocation(
+    vendorId: string,
+    dto: CreateVendorLocationDto,
+    activity?: ActivityActorContext,
+  ) {
+    await this.ensureVendorExists(vendorId);
+    await this.validateStateAndCity(dto.stateId, dto.cityId);
+
+    const location = await this.locationRepo.save(
+      this.locationRepo.create({
+        vendorId,
+        address: this.nullableTrim(dto.address),
+        stateId: dto.stateId,
+        cityId: dto.cityId,
+        zipCode: this.nullableTrim(dto.zipCode),
+        lat: this.nullableTrim(dto.lat),
+        lng: this.nullableTrim(dto.lng),
+      }),
+    );
+
+    const saved = await this.findLocationOrFail(vendorId, location.id);
+
+    await this.activitiesService.logAction(
+      {
+        action: ActivityAction.CREATE,
+        module: ActivityModule.MARKETPLACE,
+        entityType: 'VendorLocation',
+        entityId: saved.id,
+        record: saved.address || saved.city?.name || saved.id,
+        description: `Created vendor location ${saved.city?.name || saved.id}`,
+        metadata: { vendorId },
+      },
+      activity,
+    );
+
+    return saved;
+  }
+
+  async updateLocation(
+    vendorId: string,
+    locationId: string,
+    dto: UpdateVendorLocationDto,
+    activity?: ActivityActorContext,
+  ) {
+    const location = await this.findLocationOrFail(vendorId, locationId);
+    const nextStateId =
+      dto.stateId !== undefined ? dto.stateId : location.stateId;
+    const nextCityId = dto.cityId !== undefined ? dto.cityId : location.cityId;
+    await this.validateStateAndCity(nextStateId, nextCityId);
+
+    if (dto.address !== undefined) {
+      location.address = this.nullableTrim(dto.address);
+    }
+    if (dto.stateId !== undefined) location.stateId = dto.stateId;
+    if (dto.cityId !== undefined) location.cityId = dto.cityId;
+    if (dto.zipCode !== undefined) {
+      location.zipCode = this.nullableTrim(dto.zipCode);
+    }
+    if (dto.lat !== undefined) location.lat = this.nullableTrim(dto.lat);
+    if (dto.lng !== undefined) location.lng = this.nullableTrim(dto.lng);
+    Reflect.deleteProperty(location, 'state');
+    Reflect.deleteProperty(location, 'city');
+
+    await this.locationRepo.save(location);
+    const saved = await this.findLocationOrFail(vendorId, locationId);
+
+    await this.activitiesService.logAction(
+      {
+        action: ActivityAction.UPDATE,
+        module: ActivityModule.MARKETPLACE,
+        entityType: 'VendorLocation',
+        entityId: saved.id,
+        record: saved.address || saved.city?.name || saved.id,
+        description: `Updated vendor location ${saved.city?.name || saved.id}`,
+        metadata: { vendorId },
+      },
+      activity,
+    );
+
+    return saved;
+  }
+
+  async removeLocation(
+    vendorId: string,
+    locationId: string,
+    activity?: ActivityActorContext,
+  ) {
+    const location = await this.findLocationOrFail(vendorId, locationId);
+    const count = await this.locationRepo.count({ where: { vendorId } });
+    if (count <= 1) {
+      throw new BadRequestException('Vendor must keep at least one location');
+    }
+    await this.locationRepo.delete({ id: locationId, vendorId });
+
+    await this.activitiesService.logAction(
+      {
+        action: ActivityAction.DELETE,
+        module: ActivityModule.MARKETPLACE,
+        entityType: 'VendorLocation',
+        entityId: locationId,
+        record: location.address || location.city?.name || locationId,
+        description: `Deleted vendor location ${location.city?.name || locationId}`,
+        metadata: { vendorId },
+      },
+      activity,
+    );
+
+    return { message: 'Vendor location deleted' };
   }
 
   // ── Contacts ──────────────────────────────────────────────
@@ -630,18 +813,18 @@ export class VendorsService {
       where: { id },
       relations: {
         vendorCategory: true,
-        state: true,
-        city: true,
+        locations: { state: true, city: true },
         ...(withDetails ? { contacts: true, banks: true } : {}),
       },
-      ...(withDetails
-        ? {
-            order: {
+      order: {
+        locations: { createdAt: 'ASC', id: 'ASC' },
+        ...(withDetails
+          ? {
               contacts: { createdAt: 'DESC' },
               banks: { createdAt: 'DESC' },
-            },
-          }
-        : {}),
+            }
+          : {}),
+      },
     });
     if (!vendor) {
       throw new NotFoundException('Vendor not found');
@@ -731,6 +914,148 @@ export class VendorsService {
       throw new NotFoundException('Vendor bank not found');
     }
     return bank;
+  }
+
+  private async findLocationOrFail(vendorId: string, locationId: string) {
+    const location = await this.locationRepo.findOne({
+      where: { id: locationId, vendorId },
+      relations: { state: true, city: true },
+    });
+    if (!location) {
+      throw new NotFoundException('Vendor location not found');
+    }
+    return location;
+  }
+
+  private sortLocations(locations: VendorLocation[]): VendorLocation[] {
+    return [...locations].sort((a, b) => {
+      const byTime = a.createdAt.getTime() - b.createdAt.getTime();
+      return byTime !== 0 ? byTime : a.id.localeCompare(b.id);
+    });
+  }
+
+  private primaryLocation(vendor: Vendor): VendorLocation | undefined {
+    return this.sortLocations(vendor.locations ?? [])[0];
+  }
+
+  private serializeVendor(vendor: Vendor): Vendor {
+    const locations = this.sortLocations(vendor.locations ?? []);
+    const primary = locations[0];
+    return Object.assign(vendor, {
+      locations,
+      address: primary?.address ?? null,
+      stateId: primary?.stateId ?? null,
+      cityId: primary?.cityId ?? null,
+      zipCode: primary?.zipCode ?? null,
+      lat: primary?.lat ?? null,
+      lng: primary?.lng ?? null,
+      state: primary?.state,
+      city: primary?.city,
+    });
+  }
+
+  private normalizeCreateLocations(
+    dto: CreateVendorDto,
+  ): CreateVendorLocationDto[] {
+    if (dto.locations?.length) return dto.locations;
+    if (dto.stateId == null || dto.cityId == null) {
+      throw new BadRequestException('At least one vendor location is required');
+    }
+    return [
+      {
+        address: dto.address ?? null,
+        stateId: dto.stateId,
+        cityId: dto.cityId,
+        zipCode: dto.zipCode ?? null,
+        lat: dto.lat ?? null,
+        lng: dto.lng ?? null,
+      },
+    ];
+  }
+
+  private async syncLocations(
+    manager: EntityManager,
+    vendorId: string,
+    locations: CreateVendorLocationDto[],
+  ): Promise<void> {
+    if (!locations.length) {
+      throw new BadRequestException('At least one vendor location is required');
+    }
+
+    const existing = await manager.find(VendorLocation, {
+      where: { vendorId },
+    });
+    const keepIds = new Set<string>();
+
+    for (const dto of locations) {
+      await this.validateStateAndCity(dto.stateId, dto.cityId);
+      if (dto.id) {
+        const current = existing.find((row) => row.id === dto.id);
+        if (!current) {
+          throw new NotFoundException('Vendor location not found');
+        }
+        current.address = this.nullableTrim(dto.address);
+        current.stateId = dto.stateId;
+        current.cityId = dto.cityId;
+        current.zipCode = this.nullableTrim(dto.zipCode);
+        current.lat = this.nullableTrim(dto.lat);
+        current.lng = this.nullableTrim(dto.lng);
+        await manager.save(current);
+        keepIds.add(current.id);
+      } else {
+        const created = await manager.save(
+          manager.create(VendorLocation, {
+            vendorId,
+            address: this.nullableTrim(dto.address),
+            stateId: dto.stateId,
+            cityId: dto.cityId,
+            zipCode: this.nullableTrim(dto.zipCode),
+            lat: this.nullableTrim(dto.lat),
+            lng: this.nullableTrim(dto.lng),
+          }),
+        );
+        keepIds.add(created.id);
+      }
+    }
+
+    const removeIds = existing
+      .filter((row) => !keepIds.has(row.id))
+      .map((row) => row.id);
+    if (removeIds.length) {
+      await manager.delete(VendorLocation, removeIds);
+    }
+  }
+
+  private async updatePrimaryLocation(
+    manager: EntityManager,
+    vendorId: string,
+    dto: UpdateVendorDto,
+  ): Promise<void> {
+    const locations = await manager.find(VendorLocation, {
+      where: { vendorId },
+      order: { createdAt: 'ASC' },
+    });
+    const primary = locations[0];
+    if (!primary) {
+      throw new BadRequestException('Vendor has no location to update');
+    }
+
+    const nextStateId =
+      dto.stateId !== undefined ? dto.stateId : primary.stateId;
+    const nextCityId = dto.cityId !== undefined ? dto.cityId : primary.cityId;
+    await this.validateStateAndCity(nextStateId, nextCityId);
+
+    if (dto.address !== undefined) {
+      primary.address = this.nullableTrim(dto.address);
+    }
+    if (dto.stateId !== undefined) primary.stateId = dto.stateId;
+    if (dto.cityId !== undefined) primary.cityId = dto.cityId;
+    if (dto.zipCode !== undefined) {
+      primary.zipCode = this.nullableTrim(dto.zipCode);
+    }
+    if (dto.lat !== undefined) primary.lat = this.nullableTrim(dto.lat);
+    if (dto.lng !== undefined) primary.lng = this.nullableTrim(dto.lng);
+    await manager.save(primary);
   }
 
   private async validateStateAndCity(

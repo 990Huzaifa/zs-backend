@@ -3,9 +3,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
 /**
  * Add HYDROSTATIC_REPORT and DIP_CHART to vehicle_documents.docType enum.
  */
-export class VehicleDocTypeHydrostaticDipChart1790960000001
-  implements MigrationInterface
-{
+export class VehicleDocTypeHydrostaticDipChart1790960000001 implements MigrationInterface {
   name = 'VehicleDocTypeHydrostaticDipChart1790960000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

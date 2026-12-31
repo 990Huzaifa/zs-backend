@@ -169,9 +169,7 @@ export class ShiftsService {
       where: { shiftId: id },
     });
     if (employeeCount > 0) {
-      throw new ConflictException(
-        'Cannot delete shift assigned to employees',
-      );
+      throw new ConflictException('Cannot delete shift assigned to employees');
     }
 
     await this.shiftRepo.delete(id);
@@ -191,9 +189,7 @@ export class ShiftsService {
     return { message: 'Shift deleted' };
   }
 
-  async listUtility(
-    opts: { search?: string; isActive?: boolean } = {},
-  ) {
+  async listUtility(opts: { search?: string; isActive?: boolean } = {}) {
     const qb = this.shiftRepo
       .createQueryBuilder('s')
       .leftJoinAndSelect('s.breakPolicy', 'breakPolicy')

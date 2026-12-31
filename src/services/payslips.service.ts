@@ -5,15 +5,9 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import {
-  PayslipListQueryDto,
-  UpdatePayslipDto,
-} from '../auth/dto/hr.dto';
+import { PayslipListQueryDto, UpdatePayslipDto } from '../auth/dto/hr.dto';
 import { ActivityActorContext } from '../common/activity/activity-context';
-import {
-  computeOvertimeAmount,
-  toMoney,
-} from '../common/utils/payroll.util';
+import { computeOvertimeAmount, toMoney } from '../common/utils/payroll.util';
 import {
   ActivityAction,
   ActivityModule,
@@ -160,12 +154,14 @@ export class PayslipsService {
     return this.findOne(id);
   }
 
-  async listUtility(opts: {
-    search?: string;
-    payrollRunId?: string;
-    employeeId?: string;
-    status?: PayslipStatus;
-  } = {}) {
+  async listUtility(
+    opts: {
+      search?: string;
+      payrollRunId?: string;
+      employeeId?: string;
+      status?: PayslipStatus;
+    } = {},
+  ) {
     const qb = this.payslipRepo
       .createQueryBuilder('slip')
       .leftJoinAndSelect('slip.employee', 'employee')

@@ -5,9 +5,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * - rename `address` → `primaryAddress`
  * - add `govtRegNo`, `secondaryAddress` (null when missing)
  */
-export class BusinessInfoAddressFields1790840000001
-  implements MigrationInterface
-{
+export class BusinessInfoAddressFields1790840000001 implements MigrationInterface {
   name = 'BusinessInfoAddressFields1790840000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

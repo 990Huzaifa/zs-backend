@@ -1,9 +1,7 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
 /** Add expense_vouchers.expenseType (VEHICLE | OTHER). */
-export class ExpenseVoucherExpenseType1791090000001
-  implements MigrationInterface
-{
+export class ExpenseVoucherExpenseType1791090000001 implements MigrationInterface {
   name = 'ExpenseVoucherExpenseType1791090000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

@@ -6,6 +6,10 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { VendorDetailLedgerQueryDto } from '../auth/dto/vendor-detail-ledger.dto';
+import {
+  formatCompactMoney,
+  formatCompactQty,
+} from '../common/utils/ledger-description.util';
 import { COA_PARENT_CODES } from '../database/chart-of-accounts/constants/coa-parent-codes';
 import {
   ChartOfAccount,
@@ -27,12 +31,7 @@ import {
   VoucherStatus,
 } from '../database/entities/voucher.entity';
 
-type DetailRowType =
-  | 'opening'
-  | 'expense'
-  | 'purchase'
-  | 'payment'
-  | 'closing';
+type DetailRowType = 'opening' | 'expense' | 'purchase' | 'payment' | 'closing';
 
 type DetailRow = {
   type: DetailRowType;
@@ -145,7 +144,6 @@ export class VendorDetailLedgerService {
           tripCode,
           label,
           cash,
-          rate,
           hsdLtr,
           slipNumber,
         }),
@@ -247,7 +245,8 @@ export class VendorDetailLedgerService {
     }
 
     periodRows.sort((a, b) => {
-      if (a.sortDate !== b.sortDate) return a.sortDate.localeCompare(b.sortDate);
+      if (a.sortDate !== b.sortDate)
+        return a.sortDate.localeCompare(b.sortDate);
       return a.sortKey.localeCompare(b.sortKey);
     });
 
@@ -341,8 +340,7 @@ export class VendorDetailLedgerService {
       slipNumber: null,
     });
 
-    const displayName =
-      vendor.vendorName?.trim() || vendor.ownerName.trim();
+    const displayName = vendor.vendorName?.trim() || vendor.ownerName.trim();
     const partyAccount = await this.resolvePartyAccount(displayName);
 
     return {
@@ -378,25 +376,22 @@ export class VendorDetailLedgerService {
   }
 
   /**
-   * FS-00174 | TRV-00041 | Pump | Gas Station | PUMP CASH 10000.00 | FUEL Rate 400.42 | FUEL 200.000 LTR | Slip 1201
+   * FS-00174 | TRV-00041 | Gas Station | PUMP CASH 10000 | FUEL 200 LTR | Slip 1201
    */
   private buildPumpDescription(opts: {
     voucherNumber?: string | null;
     tripCode?: string | null;
     label: string;
     cash: number;
-    rate: number;
     hsdLtr: number;
     slipNumber?: string | null;
   }): string {
     const parts = [
       opts.voucherNumber?.trim() || '—',
       opts.tripCode?.trim() || '—',
-      'Pump',
       opts.label,
-      `PUMP CASH ${opts.cash.toFixed(2)}`,
-      `FUEL Rate ${opts.rate.toFixed(2)}`,
-      `FUEL ${opts.hsdLtr.toFixed(3)} LTR`,
+      `PUMP CASH ${formatCompactMoney(opts.cash)}`,
+      `FUEL ${formatCompactQty(opts.hsdLtr)} LTR`,
     ];
     if (opts.slipNumber) {
       parts.push(`Slip ${opts.slipNumber}`);
@@ -453,8 +448,7 @@ export class VendorDetailLedgerService {
     const credit =
       (Number(expenseCredit?.total) || 0) + (Number(poCredit?.total) || 0);
     const debit =
-      (Number(paymentDebit?.total) || 0) +
-      (Number(mvPaymentDebit?.total) || 0);
+      (Number(paymentDebit?.total) || 0) + (Number(mvPaymentDebit?.total) || 0);
     return this.roundMoney(credit - debit);
   }
 

@@ -1,4 +1,11 @@
-import { Controller, Get, Param, ParseUUIDPipe, Query, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { RequirePermissions } from '../auth/decorators/require-permission.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { PermissionGuard } from '../auth/guards/permission.guard';
@@ -27,15 +34,18 @@ export class GeoController {
     @Param('countryId') countryId: number,
     @Query('all') all?: string,
   ) {
-    return this.geoService.listStatesByCountry(countryId.toString(), all !== 'true');
+    return this.geoService.listStatesByCountry(
+      countryId.toString(),
+      all !== 'true',
+    );
   }
 
   @Get('states/:stateId/cities')
   @RequirePermissions('LIST_CITY')
-  listCities(
-    @Param('stateId') stateId: number,
-    @Query('all') all?: string,
-  ) {
-    return this.geoService.listCitiesByState(stateId.toString(), all !== 'true');
+  listCities(@Param('stateId') stateId: number, @Query('all') all?: string) {
+    return this.geoService.listCitiesByState(
+      stateId.toString(),
+      all !== 'true',
+    );
   }
 }

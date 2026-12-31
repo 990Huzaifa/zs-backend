@@ -50,7 +50,7 @@ export class VehicleExportHandler implements ExportHandler {
     if (recordIds?.length) {
       return this.resolveSelectedIds(recordIds);
     }
-    return this.resolveFilterIds((filters ?? {}) as VehicleExportFilters);
+    return this.resolveFilterIds(filters ?? {});
   }
 
   async loadRecords(
@@ -71,7 +71,7 @@ export class VehicleExportHandler implements ExportHandler {
     const rows = await qb.getMany();
     const order = new Map(ids.map((id, i) => [id, i]));
     rows.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
-    return rows as ExportVehicleRow[];
+    return rows;
   }
 
   async generateFile(
@@ -79,11 +79,7 @@ export class VehicleExportHandler implements ExportHandler {
     format: ExportFormat,
     mode: ExportMode,
   ): Promise<GeneratedExportFile> {
-    return this.generator.generate(
-      records as ExportVehicleRow[],
-      format,
-      mode,
-    );
+    return this.generator.generate(records as ExportVehicleRow[], format, mode);
   }
 
   private async resolveSelectedIds(ids: string[]): Promise<string[]> {

@@ -34,7 +34,7 @@ import {
   MaintenanceStockIssueStatus,
 } from '../database/entities/maintenance/maintenance-stock-issue.entity';
 import { User } from '../database/entities/user.entity';
-import { VendorProduct } from   '../database/entities/vendor/vendor.entity';
+import { VendorProduct } from '../database/entities/vendor/vendor.entity';
 import { ActivitiesService } from './activities.service';
 import { MaintenanceInventoryService } from './maintenance-inventory.service';
 
@@ -432,7 +432,9 @@ export class MaintenanceStockIssuesService {
         where: { stockIssueId: locked.id },
       });
       if (!items.length) {
-        throw new BadRequestException('Stock issue must have at least one item');
+        throw new BadRequestException(
+          'Stock issue must have at least one item',
+        );
       }
 
       for (const item of items) {
@@ -457,9 +459,7 @@ export class MaintenanceStockIssuesService {
               : null;
         item.unitCost = unitCost;
         item.totalCost =
-          unitCost !== null
-            ? Math.round(unitCost * qty * 100) / 100
-            : null;
+          unitCost !== null ? Math.round(unitCost * qty * 100) / 100 : null;
         await manager.save(item);
 
         await this.inventoryService.postStockOut(manager, {
@@ -531,9 +531,7 @@ export class MaintenanceStockIssuesService {
         );
       }
       if (batch.status === MaintenanceBatchStatus.DEPLETED) {
-        throw new BadRequestException(
-          `Batch ${batch.batchNo} is depleted`,
-        );
+        throw new BadRequestException(`Batch ${batch.batchNo} is depleted`);
       }
 
       const quantity = this.roundQty(dto.quantity);
@@ -550,9 +548,7 @@ export class MaintenanceStockIssuesService {
           ? Number(batch.unitCost)
           : null;
       const totalCost =
-        unitCost !== null
-          ? Math.round(unitCost * quantity * 100) / 100
-          : null;
+        unitCost !== null ? Math.round(unitCost * quantity * 100) / 100 : null;
 
       result.push({
         productId: dto.productId,

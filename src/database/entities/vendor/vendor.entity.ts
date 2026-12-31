@@ -10,7 +10,10 @@ import {
 } from 'typeorm';
 import { City } from '../city.entity';
 import { State } from '../state.entity';
-import { PurchaseQuotation, PurchaseQuotationItem } from '../maintenance/purchase-quotation.entity';
+import {
+  PurchaseQuotation,
+  PurchaseQuotationItem,
+} from '../maintenance/purchase-quotation.entity';
 import { VendorInvoice } from './vendor-invoice.entity';
 
 export enum VendorStatus {
@@ -95,20 +98,72 @@ export class Vendor {
   @Column({ type: 'enum', enum: VendorStatus, default: VendorStatus.PENDING })
   status: VendorStatus;
 
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @UpdateDateColumn()
+  updatedAt: Date;
+
+  @OneToMany(() => VendorRate, (rate) => rate.vendor)
+  rates: VendorRate[];
+
+  @OneToMany(() => VendorContact, (contact) => contact.vendor)
+  contacts: VendorContact[];
+
+  @OneToMany(() => VendorBank, (bank) => bank.vendor)
+  banks: VendorBank[];
+
+  @OneToMany(
+    () => PurchaseQuotation,
+    (purchaseQuotation) => purchaseQuotation.vendor,
+  )
+  purchaseQuotations: PurchaseQuotation[];
+
+  @OneToMany(() => VendorInvoice, (invoice) => invoice.vendor)
+  invoices: VendorInvoice[];
+
+  @OneToMany(() => VendorLocation, (location) => location.vendor)
+  locations: VendorLocation[];
+
+  /** Flattened from the primary location for list/detail/print compatibility. */
+  address?: string | null;
+  stateId?: number | null;
+  cityId?: number | null;
+  zipCode?: string | null;
+  lat?: string | null;
+  lng?: string | null;
+  state?: State;
+  city?: City;
+}
+
+@Entity('vendor_locations')
+export class VendorLocation {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column({ type: 'uuid' })
+  vendorId: string;
+
+  @ManyToOne(() => Vendor, (vendor) => vendor.locations, {
+    onDelete: 'CASCADE',
+  })
+  @JoinColumn({ name: 'vendorId' })
+  vendor: Vendor;
+
   @Column({ type: 'varchar', nullable: true })
   address?: string | null;
 
   @Column({ type: 'int' })
   stateId: number;
 
-  @ManyToOne(() => State, (state) => state.vendors, { nullable: false })
+  @ManyToOne(() => State, (state) => state.vendorLocations, { nullable: false })
   @JoinColumn({ name: 'stateId' })
   state: State;
 
   @Column({ type: 'int' })
   cityId: number;
 
-  @ManyToOne(() => City, (city) => city.vendors, { nullable: false })
+  @ManyToOne(() => City, (city) => city.vendorLocations, { nullable: false })
   @JoinColumn({ name: 'cityId' })
   city: City;
 
@@ -126,21 +181,6 @@ export class Vendor {
 
   @UpdateDateColumn()
   updatedAt: Date;
-
-  @OneToMany(() => VendorRate, (rate) => rate.vendor)
-  rates: VendorRate[];
-
-  @OneToMany(() => VendorContact, (contact) => contact.vendor)
-  contacts: VendorContact[];
-
-  @OneToMany(() => VendorBank, (bank) => bank.vendor)
-  banks: VendorBank[];
-
-  @OneToMany(() => PurchaseQuotation, (purchaseQuotation) => purchaseQuotation.vendor)
-  purchaseQuotations: PurchaseQuotation[];
-
-  @OneToMany(() => VendorInvoice, (invoice) => invoice.vendor)
-  invoices: VendorInvoice[];
 }
 
 @Entity('vendor_banks')
@@ -156,7 +196,7 @@ export class VendorBank {
   })
   @JoinColumn({ name: 'vendorId' })
   vendor: Vendor;
-  
+
   @Column({ type: 'varchar', nullable: true })
   bankName?: string | null;
 
@@ -179,7 +219,7 @@ export class VendorBank {
   createdAt: Date;
 
   @UpdateDateColumn()
-  updatedAt: Date;  
+  updatedAt: Date;
 }
 
 @Entity('vendor_contacts')
@@ -241,8 +281,6 @@ export class VendorProduct {
 
   @OneToMany(() => PurchaseQuotationItem, (item) => item.product)
   purchaseQuotationItems: PurchaseQuotationItem[];
-
-  
 }
 
 @Entity('vendor_rates')

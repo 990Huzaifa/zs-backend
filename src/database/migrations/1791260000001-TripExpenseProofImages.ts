@@ -3,9 +3,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
 /**
  * Optional jsonb proofImages (S3 keys) on all trip expense tables.
  */
-export class TripExpenseProofImages1791260000001
-  implements MigrationInterface
-{
+export class TripExpenseProofImages1791260000001 implements MigrationInterface {
   name = 'TripExpenseProofImages1791260000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

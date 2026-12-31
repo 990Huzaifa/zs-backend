@@ -50,13 +50,14 @@ export {
   VendorCategory,
   VendorContact,
   VendorBank,
+  VendorLocation,
   VendorProduct,
   VendorRate,
   VendorRateLog,
   VendorStatus,
   VendorTaxStatus,
   RateStatus,
-} from  './vendor/vendor.entity';
+} from './vendor/vendor.entity';
 export {
   Vehicle,
   VehicleSize,
@@ -106,11 +107,7 @@ export type {
   MaintenanceSettingValue,
   PayrollSettingValue,
 } from './system-setting.entity';
-export {
-  TaxRule,
-  TaxRuleType,
-  TaxRuleStatus,
-} from './tax-rule.entity';
+export { TaxRule, TaxRuleType, TaxRuleStatus } from './tax-rule.entity';
 export { TransportationProduct } from './transportation-product.entity';
 export {
   Bilty,
@@ -181,10 +178,7 @@ export {
   EmployeeStatus,
   EmploymentType,
 } from './hr/employee.entity';
-export {
-  BreakPolicy,
-  Shift,
-} from './hr/shift.entity';
+export { BreakPolicy, Shift } from './hr/shift.entity';
 export {
   Attendance,
   AttendanceEvent,

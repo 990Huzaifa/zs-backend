@@ -34,10 +34,14 @@ export class Warehouse {
   @Column({ type: 'uuid', nullable: true })
   pickupLocationId?: string | null;
 
-  @ManyToOne(() => ClientPickupLocation, (pickupLocation) => pickupLocation.warehouses, {
-    nullable: true,
-    onDelete: 'SET NULL',
-  })
+  @ManyToOne(
+    () => ClientPickupLocation,
+    (pickupLocation) => pickupLocation.warehouses,
+    {
+      nullable: true,
+      onDelete: 'SET NULL',
+    },
+  )
   @JoinColumn({ name: 'pickupLocationId' })
   pickupLocation?: ClientPickupLocation | null;
 
@@ -50,4 +54,3 @@ export class Warehouse {
   @OneToMany(() => PrimaryInventory, (primary) => primary.warehouse)
   primaries: PrimaryInventory[];
 }
-

@@ -224,11 +224,16 @@ export class VendorPdfService {
       .fillColor('#ffffff')
       .font('Helvetica')
       .fontSize(7)
-      .text('Trusted partners stronger supply chains', ribbonX + 28, ribbonY + 28, {
-        width: ribbonW - 40,
-        align: 'right',
-        lineBreak: false,
-      });
+      .text(
+        'Trusted partners stronger supply chains',
+        ribbonX + 28,
+        ribbonY + 28,
+        {
+          width: ribbonW - 40,
+          align: 'right',
+          lineBreak: false,
+        },
+      );
 
     this.resetPageCursor(doc);
     return top + logoSize + 14;
@@ -282,11 +287,16 @@ export class VendorPdfService {
       .fillColor(MUTED)
       .font('Helvetica-Bold')
       .fontSize(8)
-      .text(`Vendor Since ${this.fmtDate(vendor.joiningDate)}`, rightX, y + 34, {
-        width: 106,
-        align: 'right',
-        lineBreak: false,
-      });
+      .text(
+        `Vendor Since ${this.fmtDate(vendor.joiningDate)}`,
+        rightX,
+        y + 34,
+        {
+          width: 106,
+          align: 'right',
+          lineBreak: false,
+        },
+      );
 
     this.resetPageCursor(doc);
     return y + h + 14;
@@ -305,7 +315,13 @@ export class VendorPdfService {
     const rightX = MARGIN + leftW + gap;
 
     const category = vendor.vendorCategory?.name?.trim() || 'Vendor';
-    const location = [vendor.city?.name, vendor.state?.name, vendor.zipCode]
+    const locations = vendor.locations?.length ? vendor.locations : [];
+    const primary = locations[0];
+    const location = [
+      primary?.city?.name ?? vendor.city?.name,
+      primary?.state?.name ?? vendor.state?.name,
+      primary?.zipCode ?? vendor.zipCode,
+    ]
       .filter(Boolean)
       .join(', ');
 
@@ -320,14 +336,36 @@ export class VendorPdfService {
       ['Alternate Phone', this.dash(vendor.altPhone)],
     ]);
 
-    leftY = this.drawCard(doc, leftX, leftY, leftW, 'Address Information', [
-      ['Street Address', this.dash(vendor.address)],
-      ['City', this.dash(vendor.city?.name)],
-      ['State / Province', this.dash(vendor.state?.name)],
-      ['ZIP Code', this.dash(vendor.zipCode)],
-      ['Location', this.dash(location || null)],
-      ['Coordinates', this.coords(vendor.lat, vendor.lng)],
-    ]);
+    const addressRows: Array<[string, string]> =
+      locations.length > 1
+        ? locations.flatMap((loc, index) => [
+            [
+              `Location ${index + 1}`,
+              this.dash(
+                [loc.address, loc.city?.name, loc.state?.name, loc.zipCode]
+                  .filter(Boolean)
+                  .join(', ') || null,
+              ),
+            ],
+            ['Coordinates', this.coords(loc.lat, loc.lng)],
+          ])
+        : [
+            ['Street Address', this.dash(vendor.address)],
+            ['City', this.dash(vendor.city?.name)],
+            ['State / Province', this.dash(vendor.state?.name)],
+            ['ZIP Code', this.dash(vendor.zipCode)],
+            ['Location', this.dash(location || null)],
+            ['Coordinates', this.coords(vendor.lat, vendor.lng)],
+          ];
+
+    leftY = this.drawCard(
+      doc,
+      leftX,
+      leftY,
+      leftW,
+      'Address Information',
+      addressRows,
+    );
 
     let rightY = y;
     rightY = this.drawCard(
@@ -452,8 +490,7 @@ export class VendorPdfService {
       bodyH = 72;
     } else {
       bodyH =
-        10 +
-        contacts.reduce((sum, c) => sum + (c.email?.trim() ? 56 : 46), 0);
+        10 + contacts.reduce((sum, c) => sum + (c.email?.trim() ? 56 : 46), 0);
     }
     const h = headH + bodyH;
 
@@ -899,7 +936,9 @@ export class VendorPdfService {
       return Number.isNaN(value.getTime()) ? null : value;
     }
     const raw = String(value);
-    const d = new Date(raw.includes('T') ? raw : `${raw.slice(0, 10)}T00:00:00`);
+    const d = new Date(
+      raw.includes('T') ? raw : `${raw.slice(0, 10)}T00:00:00`,
+    );
     return Number.isNaN(d.getTime()) ? null : d;
   }
 

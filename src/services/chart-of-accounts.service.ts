@@ -44,11 +44,7 @@ export type CreateLinkedLeafInput = {
 };
 
 export type CoaAccountType =
-  | 'ASSET'
-  | 'LIABILITY'
-  | 'EQUITY'
-  | 'REVENUE'
-  | 'EXPENSE';
+  'ASSET' | 'LIABILITY' | 'EQUITY' | 'REVENUE' | 'EXPENSE';
 
 export type CoaListNode = {
   id: string;
@@ -128,7 +124,9 @@ export class ChartOfAccountsService {
    * Utility list: direct children of given parent codes with current ledger balance.
    */
   async listUtility(query: ChartOfAccountListUtilityQueryDto) {
-    const parentCodes = [...new Set(query.parentCode.map((c) => c.trim()).filter(Boolean))];
+    const parentCodes = [
+      ...new Set(query.parentCode.map((c) => c.trim()).filter(Boolean)),
+    ];
     if (!parentCodes.length) {
       throw new BadRequestException('At least one parentCode is required');
     }
@@ -164,7 +162,8 @@ export class ChartOfAccountsService {
 
     return {
       data: accounts.map((a) => {
-        const currentBalance = Math.round((balanceById.get(a.id) ?? 0) * 100) / 100;
+        const currentBalance =
+          Math.round((balanceById.get(a.id) ?? 0) * 100) / 100;
         return {
           id: a.id,
           code: a.code,
@@ -208,8 +207,13 @@ export class ChartOfAccountsService {
         ? null
         : Number(dto.openingBalance);
 
-    if (openingBalance !== null && (!Number.isFinite(openingBalance) || openingBalance < 0)) {
-      throw new BadRequestException('Opening balance must be a non-negative number');
+    if (
+      openingBalance !== null &&
+      (!Number.isFinite(openingBalance) || openingBalance < 0)
+    ) {
+      throw new BadRequestException(
+        'Opening balance must be a non-negative number',
+      );
     }
 
     const result = await this.dataSource.transaction(async (manager) => {
@@ -480,9 +484,7 @@ export class ChartOfAccountsService {
     input: CreateLinkedLeafInput,
     manager?: EntityManager,
   ): Promise<ChartOfAccount> {
-    const repo = manager
-      ? manager.getRepository(ChartOfAccount)
-      : this.coaRepo;
+    const repo = manager ? manager.getRepository(ChartOfAccount) : this.coaRepo;
 
     const parent = await repo.findOne({ where: { code: input.parentCode } });
     if (!parent) {
@@ -548,9 +550,7 @@ export class ChartOfAccountsService {
     accountKind: ChartOfAccountKind,
     manager?: EntityManager,
   ): Promise<ChartOfAccount> {
-    const repo = manager
-      ? manager.getRepository(ChartOfAccount)
-      : this.coaRepo;
+    const repo = manager ? manager.getRepository(ChartOfAccount) : this.coaRepo;
 
     const trimmedOld = oldName.trim();
     const trimmedNew = newName.trim();
@@ -651,7 +651,9 @@ export class ChartOfAccountsService {
     }
 
     const sortRecursive = (list: CoaListNode[]) => {
-      list.sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
+      list.sort((a, b) =>
+        a.code.localeCompare(b.code, undefined, { numeric: true }),
+      );
       for (const n of list) {
         if (n.children?.length) sortRecursive(n.children);
         else delete n.children;

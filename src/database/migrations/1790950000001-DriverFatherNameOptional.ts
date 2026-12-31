@@ -1,9 +1,7 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
 /** Make drivers.fatherName nullable (optional). Existing values kept. */
-export class DriverFatherNameOptional1790950000001
-  implements MigrationInterface
-{
+export class DriverFatherNameOptional1790950000001 implements MigrationInterface {
   name = 'DriverFatherNameOptional1790950000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

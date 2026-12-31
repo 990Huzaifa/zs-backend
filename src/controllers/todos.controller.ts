@@ -41,10 +41,7 @@ export class TodosController {
    */
   @Post('quick')
   @RequirePermissions('CREATE_TODO')
-  quickCreate(
-    @CurrentUser() user: User,
-    @Body() dto: QuickCreateTodoDto,
-  ) {
+  quickCreate(@CurrentUser() user: User, @Body() dto: QuickCreateTodoDto) {
     return this.todosService.quickCreate(user.id, dto ?? {});
   }
 
@@ -62,10 +59,7 @@ export class TodosController {
 
   @Get(':id')
   @RequirePermissions('VIEW_TODO')
-  findOne(
-    @CurrentUser() user: User,
-    @Param('id', ParseUUIDPipe) id: string,
-  ) {
+  findOne(@CurrentUser() user: User, @Param('id', ParseUUIDPipe) id: string) {
     return this.todosService.findOne(user.id, id);
   }
 
@@ -81,10 +75,7 @@ export class TodosController {
 
   @Delete(':id')
   @RequirePermissions('DELETE_TODO')
-  remove(
-    @CurrentUser() user: User,
-    @Param('id', ParseUUIDPipe) id: string,
-  ) {
+  remove(@CurrentUser() user: User, @Param('id', ParseUUIDPipe) id: string) {
     return this.todosService.remove(user.id, id);
   }
 }

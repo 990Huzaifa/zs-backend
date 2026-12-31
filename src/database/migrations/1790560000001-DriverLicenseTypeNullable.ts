@@ -3,9 +3,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
 /**
  * Allow drivers.licenseType to be null (helpers / unverified licenses).
  */
-export class DriverLicenseTypeNullable1790560000001
-  implements MigrationInterface
-{
+export class DriverLicenseTypeNullable1790560000001 implements MigrationInterface {
   name = 'DriverLicenseTypeNullable1790560000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

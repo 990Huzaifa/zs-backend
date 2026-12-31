@@ -246,8 +246,5 @@ export class ActivitiesService {
     };
   }
 
-
   // delete all activities cron
-
-  
 }

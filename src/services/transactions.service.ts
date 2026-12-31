@@ -134,8 +134,13 @@ export class TransactionsService {
     return this.toResponse(tx);
   }
 
-  async findByAccount(chartOfAccountId: string, query: TransactionListQueryDto) {
-    const exists = await this.coaRepo.exist({ where: { id: chartOfAccountId } });
+  async findByAccount(
+    chartOfAccountId: string,
+    query: TransactionListQueryDto,
+  ) {
+    const exists = await this.coaRepo.exist({
+      where: { id: chartOfAccountId },
+    });
     if (!exists) {
       throw new NotFoundException('Chart of account not found');
     }
@@ -207,7 +212,11 @@ export class TransactionsService {
         dateTo: dateTo.slice(0, 10),
       })
       .groupBy('tx.chartOfAccountId')
-      .getRawMany<{ chartOfAccountId: string; debit: string; credit: string }>();
+      .getRawMany<{
+        chartOfAccountId: string;
+        debit: string;
+        credit: string;
+      }>();
 
     for (const row of rows) {
       map.set(row.chartOfAccountId, {
@@ -249,9 +258,7 @@ export class TransactionsService {
       );
     }
     if (!account.isPostable) {
-      throw new BadRequestException(
-        `Account ${account.code} is not postable`,
-      );
+      throw new BadRequestException(`Account ${account.code} is not postable`);
     }
 
     const debit = this.normalizeAmount(input.debitAmount);
@@ -317,7 +324,9 @@ export class TransactionsService {
       );
     }
 
-    const credit = this.normalizeAmount(input.creditAmount, { allowZero: true });
+    const credit = this.normalizeAmount(input.creditAmount, {
+      allowZero: true,
+    });
     if (credit === null) {
       throw new BadRequestException('creditAmount is required');
     }

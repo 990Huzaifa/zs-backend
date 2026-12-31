@@ -8,9 +8,7 @@ export class BrokerUserId1790830000001 implements MigrationInterface {
   name = 'BrokerUserId1790830000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(
-      `ALTER TABLE "brokers" ADD "userId" uuid`,
-    );
+    await queryRunner.query(`ALTER TABLE "brokers" ADD "userId" uuid`);
     await queryRunner.query(
       `ALTER TABLE "brokers" ADD CONSTRAINT "UQ_brokers_userId" UNIQUE ("userId")`,
     );
@@ -26,8 +24,6 @@ export class BrokerUserId1790830000001 implements MigrationInterface {
     await queryRunner.query(
       `ALTER TABLE "brokers" DROP CONSTRAINT "UQ_brokers_userId"`,
     );
-    await queryRunner.query(
-      `ALTER TABLE "brokers" DROP COLUMN "userId"`,
-    );
+    await queryRunner.query(`ALTER TABLE "brokers" DROP COLUMN "userId"`);
   }
 }

@@ -6,9 +6,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * - referenceType: VENDOR_INVOICE_SUMMARY
  * - vendor_invoices + vendor_invoice_items
  */
-export class TransactionEntryTypeAndVendorInvoices1791420000001
-  implements MigrationInterface
-{
+export class TransactionEntryTypeAndVendorInvoices1791420000001 implements MigrationInterface {
   name = 'TransactionEntryTypeAndVendorInvoices1791420000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

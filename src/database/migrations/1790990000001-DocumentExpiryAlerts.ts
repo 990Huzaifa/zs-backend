@@ -62,7 +62,9 @@ export class DocumentExpiryAlerts1790990000001 implements MigrationInterface {
     await queryRunner.query(`DROP INDEX IF EXISTS "IDX_alerts_type"`);
     await queryRunner.query(`DROP INDEX IF EXISTS "IDX_alerts_status"`);
     await queryRunner.query(`DROP TABLE IF EXISTS "alerts"`);
-    await queryRunner.query(`DROP TYPE IF EXISTS "public"."alerts_status_enum"`);
+    await queryRunner.query(
+      `DROP TYPE IF EXISTS "public"."alerts_status_enum"`,
+    );
     await queryRunner.query(
       `DROP TYPE IF EXISTS "public"."alerts_severity_enum"`,
     );

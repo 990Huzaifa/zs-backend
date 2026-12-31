@@ -1,5 +1,7 @@
 import { Type } from 'class-transformer';
 import {
+  ArrayMinSize,
+  IsArray,
   IsDateString,
   IsEmail,
   IsEnum,
@@ -10,11 +12,78 @@ import {
   Min,
   MinLength,
   ValidateIf,
+  ValidateNested,
 } from 'class-validator';
 import {
   VendorStatus,
   VendorTaxStatus,
 } from '../../database/entities/vendor/vendor.entity';
+
+export class CreateVendorLocationDto {
+  @IsOptional()
+  @IsUUID()
+  id?: string;
+
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsString()
+  address?: string | null;
+
+  @Type(() => Number)
+  @IsInt()
+  stateId: number;
+
+  @Type(() => Number)
+  @IsInt()
+  cityId: number;
+
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsString()
+  zipCode?: string | null;
+
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsString()
+  lat?: string | null;
+
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsString()
+  lng?: string | null;
+}
+
+export class UpdateVendorLocationDto {
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsString()
+  address?: string | null;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  stateId?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  cityId?: number;
+
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsString()
+  zipCode?: string | null;
+
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsString()
+  lat?: string | null;
+
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsString()
+  lng?: string | null;
+}
 
 export class CreateVendorDto {
   @IsUUID()
@@ -55,16 +124,26 @@ export class CreateVendorDto {
   status?: VendorStatus;
 
   @IsOptional()
+  @IsArray()
+  @ArrayMinSize(1)
+  @ValidateNested({ each: true })
+  @Type(() => CreateVendorLocationDto)
+  locations?: CreateVendorLocationDto[];
+
+  /** Legacy single-location fields — used when `locations` is omitted. */
+  @IsOptional()
   @IsString()
   address?: string;
 
+  @ValidateIf((dto: CreateVendorDto) => !dto.locations?.length)
   @Type(() => Number)
   @IsInt()
-  stateId: number;
+  stateId?: number;
 
+  @ValidateIf((dto: CreateVendorDto) => !dto.locations?.length)
   @Type(() => Number)
   @IsInt()
-  cityId: number;
+  cityId?: number;
 
   @IsOptional()
   @IsString()
@@ -115,6 +194,13 @@ export class UpdateVendorDto {
   @IsOptional()
   @IsEnum(VendorTaxStatus)
   taxStatus?: VendorTaxStatus;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMinSize(1)
+  @ValidateNested({ each: true })
+  @Type(() => CreateVendorLocationDto)
+  locations?: CreateVendorLocationDto[];
 
   @IsOptional()
   @IsString()

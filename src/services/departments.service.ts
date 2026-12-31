@@ -70,7 +70,10 @@ export class DepartmentsService {
 
     return {
       data: rows.map((row) =>
-        this.toResponse(row, (row as Department & { employeeCount?: number }).employeeCount),
+        this.toResponse(
+          row,
+          (row as Department & { employeeCount?: number }).employeeCount,
+        ),
       ),
       meta: {
         total,

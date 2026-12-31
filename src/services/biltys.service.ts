@@ -123,7 +123,7 @@ export class BiltysService {
     const transporterName =
       nameFromDto !== undefined
         ? this.nullableTrim(nameFromDto)
-        : transporterClient?.companyName ?? null;
+        : (transporterClient?.companyName ?? null);
     const transporterPhone =
       phoneFromDto !== undefined
         ? this.nullableTrim(phoneFromDto)
@@ -314,7 +314,9 @@ export class BiltysService {
     this.applyBiltyPickerFilters(qb, opts);
 
     const rows = await qb.getMany();
-    const tripsByBiltyId = await this.findTripsByBiltyIds(rows.map((r) => r.id));
+    const tripsByBiltyId = await this.findTripsByBiltyIds(
+      rows.map((r) => r.id),
+    );
 
     return {
       data: rows.map((bilty) => {
@@ -853,8 +855,9 @@ export class BiltysService {
       );
     }
     if (dto.transportationProductId !== undefined) {
-      bilty.transportationProductId =
-        await this.resolveTransportationProductId(dto.transportationProductId);
+      bilty.transportationProductId = await this.resolveTransportationProductId(
+        dto.transportationProductId,
+      );
     }
     if (dto.transporterId !== undefined) {
       const nextTransporter = await this.resolvePartyClient(
@@ -895,18 +898,12 @@ export class BiltysService {
       // the vehicle master. FE often resends the previous plate with the new
       // vehicleId; treating that as an override left PDF/list stale.
       if (dto.vehicleId) {
-        if (
-          vehicleIdChanged ||
-          dto.vehicleRegistrationNumber === undefined
-        ) {
+        if (vehicleIdChanged || dto.vehicleRegistrationNumber === undefined) {
           nextRegistration = null;
         }
       }
       // Entering free-text clears the fleet link unless vehicleId is also sent.
-      if (
-        dto.vehicleRegistrationNumber &&
-        dto.vehicleId === undefined
-      ) {
+      if (dto.vehicleRegistrationNumber && dto.vehicleId === undefined) {
         nextVehicleId = null;
       }
 
@@ -921,8 +918,7 @@ export class BiltysService {
         ? ({ id: vehicleFields.vehicleId } as Vehicle)
         : null;
       bilty.vehicleId = vehicleFields.vehicleId;
-      bilty.vehicleRegistrationNumber =
-        vehicleFields.vehicleRegistrationNumber;
+      bilty.vehicleRegistrationNumber = vehicleFields.vehicleRegistrationNumber;
     }
     if (dto.issueDate !== undefined) {
       bilty.issueDate = dto.issueDate.slice(0, 10) as unknown as Date;
@@ -1137,7 +1133,11 @@ export class BiltysService {
     ]);
 
     const seen = new Map<string, Set<string>>(); // biltyId → tripIds
-    const pushTrip = (biltyId: string, trip?: Trip | null, loadStatus?: TripLoadStatus) => {
+    const pushTrip = (
+      biltyId: string,
+      trip?: Trip | null,
+      loadStatus?: TripLoadStatus,
+    ) => {
       if (!trip || loadStatus === TripLoadStatus.CANCELLED) return;
       if (!seen.has(biltyId)) seen.set(biltyId, new Set());
       const tripIds = seen.get(biltyId)!;
@@ -1199,7 +1199,9 @@ export class BiltysService {
     },
   ) {
     if (opts.status) {
-      qb.andWhere('bilty.status = :pickerStatus', { pickerStatus: opts.status });
+      qb.andWhere('bilty.status = :pickerStatus', {
+        pickerStatus: opts.status,
+      });
     }
     if (opts.loadType) {
       qb.andWhere('bilty.loadType = :loadType', { loadType: opts.loadType });
@@ -1719,7 +1721,9 @@ export class BiltysService {
     ) {
       return null;
     }
-    const exists = await this.warehouseRepo.exist({ where: { id: warehouseId } });
+    const exists = await this.warehouseRepo.exist({
+      where: { id: warehouseId },
+    });
     if (!exists) {
       throw new NotFoundException('Warehouse not found');
     }
@@ -1799,9 +1803,7 @@ export class BiltysService {
         where: { id: item.clientId },
       });
       if (!client) {
-        throw new BadRequestException(
-          `Client not found: ${item.clientId}`,
-        );
+        throw new BadRequestException(`Client not found: ${item.clientId}`);
       }
 
       const pickup = await this.pickupRepo.findOne({
@@ -1826,9 +1828,7 @@ export class BiltysService {
         where: { id: item.clientId },
       });
       if (!client) {
-        throw new BadRequestException(
-          `Client not found: ${item.clientId}`,
-        );
+        throw new BadRequestException(`Client not found: ${item.clientId}`);
       }
 
       const dropoff = await this.dropoffRepo.findOne({
@@ -1892,9 +1892,7 @@ export class BiltysService {
             item.offLoadingArrivalDateTime,
           ),
           dropoffLocationId: item.dropoffLocationId,
-          offLoadingContactName: this.nullableTrim(
-            item.offLoadingContactName,
-          ),
+          offLoadingContactName: this.nullableTrim(item.offLoadingContactName),
           offLoadingContactPhone: this.nullableTrim(
             item.offLoadingContactPhone,
           ),
@@ -2018,20 +2016,24 @@ export class BiltysService {
   }
 
   private normalizeStopsContact(
-    value?: {
-      name?: string | null;
-      phone?: string | null;
-      address?: string | null;
-      loadingDate?: string | null;
-      docNo?: string | null;
-    }[] | null,
-  ): {
-    name: string;
-    phone: string;
-    address: string;
-    loadingDate: string | null;
-    docNo: string | null;
-  }[] | null {
+    value?:
+      | {
+          name?: string | null;
+          phone?: string | null;
+          address?: string | null;
+          loadingDate?: string | null;
+          docNo?: string | null;
+        }[]
+      | null,
+  ):
+    | {
+        name: string;
+        phone: string;
+        address: string;
+        loadingDate: string | null;
+        docNo: string | null;
+      }[]
+    | null {
     if (value === undefined || value === null) return null;
     const normalized = value
       .map((item) => {

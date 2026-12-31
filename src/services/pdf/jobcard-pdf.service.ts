@@ -335,9 +335,7 @@ export class JobCardPdfService {
         const rowH = Math.max(22, titleH + descH + 10, notesH + 10);
 
         if (i % 2 === 1) {
-          doc
-            .rect(MAINT_MARGIN, y, contentW, rowH)
-            .fill('#f9fafb');
+          doc.rect(MAINT_MARGIN, y, contentW, rowH).fill('#f9fafb');
         }
 
         doc
@@ -465,11 +463,7 @@ export class JobCardPdfService {
   ) {
     const color = WATERMARK_COLORS[status] ?? '#1A3C701A';
     doc.save();
-    doc
-      .fillColor(color)
-      .font('Helvetica-Bold')
-      .fontSize(64)
-      .opacity(0.55);
+    doc.fillColor(color).font('Helvetica-Bold').fontSize(64).opacity(0.55);
     doc.rotate(-28, { origin: [MAINT_PAGE_W / 2, MAINT_PAGE_H / 2] });
     doc.text(label.toUpperCase(), 40, MAINT_PAGE_H / 2 - 20, {
       width: MAINT_PAGE_W - 80,

@@ -98,9 +98,7 @@ export class InventoryLogsService {
             deliveryChallanNumber: bilty?.deliveryChallanNumber ?? null,
             biltyCode: bilty?.code ?? null,
             primaryVehicle:
-              bilty?.vehicle?.regNo
-              ?? bilty?.vehicleRegistrationNumber
-              ?? null,
+              bilty?.vehicle?.regNo ?? bilty?.vehicleRegistrationNumber ?? null,
             warehouseName: warehouse?.client?.companyName ?? null,
           }
         : null,

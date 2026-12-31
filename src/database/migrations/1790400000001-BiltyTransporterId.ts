@@ -12,9 +12,7 @@ export class BiltyTransporterId1790400000001 implements MigrationInterface {
     const col = table?.findColumnByName('transporterId');
 
     if (!col) {
-      await queryRunner.query(
-        `ALTER TABLE "bilty" ADD "transporterId" uuid`,
-      );
+      await queryRunner.query(`ALTER TABLE "bilty" ADD "transporterId" uuid`);
       await queryRunner.query(
         `ALTER TABLE "bilty" ADD CONSTRAINT "FK_bilty_transporterId" FOREIGN KEY ("transporterId") REFERENCES "transporters"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`,
       );
@@ -30,8 +28,7 @@ export class BiltyTransporterId1790400000001 implements MigrationInterface {
 
     const hasFk = table?.foreignKeys.some(
       (fk) =>
-        fk.columnNames.length === 1 &&
-        fk.columnNames[0] === 'transporterId',
+        fk.columnNames.length === 1 && fk.columnNames[0] === 'transporterId',
     );
     if (!hasFk) {
       await queryRunner.query(

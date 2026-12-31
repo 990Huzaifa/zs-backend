@@ -3,9 +3,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
 /**
  * Add TripLoadStatus.IN_TRANSIT to UC/DC load status enums.
  */
-export class TripLoadStatusInTransit1791240000001
-  implements MigrationInterface
-{
+export class TripLoadStatusInTransit1791240000001 implements MigrationInterface {
   name = 'TripLoadStatusInTransit1791240000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

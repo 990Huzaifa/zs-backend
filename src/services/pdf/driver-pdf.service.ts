@@ -159,8 +159,7 @@ export class DriverPdfService {
     const name = driver.user?.name?.trim() || 'Driver';
     const contentW = PAGE_W - MARGIN * 2;
     const licenseLabel = driver.licenseType
-      ? (LICENSE_LABELS[driver.licenseType as DriverLicenseType] ??
-        String(driver.licenseType))
+      ? (LICENSE_LABELS[driver.licenseType] ?? String(driver.licenseType))
       : '—';
 
     let y = this.drawBrandHeader(doc, branding, logoBuf, 'Driver Form');
@@ -297,13 +296,11 @@ export class DriverPdfService {
         align: 'justify',
         lineGap: 0,
       });
-      doc
-        .fillColor('#1f2937')
-        .text(label, MARGIN + 2, y, {
-          width: contentW - 6,
-          align: 'justify',
-          lineGap: 0,
-        });
+      doc.fillColor('#1f2937').text(label, MARGIN + 2, y, {
+        width: contentW - 6,
+        align: 'justify',
+        lineGap: 0,
+      });
       y += blockH + 4;
     }
 
@@ -437,10 +434,7 @@ export class DriverPdfService {
       if (!existsSync(regular)) continue;
       try {
         doc.registerFont(FONT_URDU, regular);
-        doc.registerFont(
-          FONT_URDU_BOLD,
-          existsSync(bold) ? bold : regular,
-        );
+        doc.registerFont(FONT_URDU_BOLD, existsSync(bold) ? bold : regular);
         return true;
       } catch (err) {
         this.logger.warn(
@@ -692,7 +686,10 @@ export class DriverPdfService {
       .fillColor(NAVY)
       .font('Helvetica-Bold')
       .fontSize(9)
-      .text(title.toUpperCase(), x + 10, y + 7, { width: w - 14, lineBreak: false });
+      .text(title.toUpperCase(), x + 10, y + 7, {
+        width: w - 14,
+        lineBreak: false,
+      });
 
     const rowY = y + 28;
     const colW = (w - 14) / 2;
@@ -714,7 +711,7 @@ export class DriverPdfService {
     for (let row = 0; row < rowCount; row++) {
       const left = cells[row * 2];
       const right = cells[row * 2 + 1];
-      const pair = [left, right].filter(Boolean) as Cell[];
+      const pair = [left, right].filter(Boolean);
 
       doc.font('Helvetica-Bold').fontSize(valueFontSize);
       const heights = pair.map((cell) => {
@@ -939,7 +936,9 @@ export class DriverPdfService {
       DEFAULT_BUSINESS_INFO.companyName ||
       'ZS Logistics';
     const addressLine =
-      (value.primaryAddress ?? '').trim() || DEFAULT_BUSINESS_INFO.primaryAddress || '';
+      (value.primaryAddress ?? '').trim() ||
+      DEFAULT_BUSINESS_INFO.primaryAddress ||
+      '';
     const phone =
       (value.phone ?? '').trim() || DEFAULT_BUSINESS_INFO.phone || '';
     const ptcl = (value.ptcl ?? '').trim() || '';
@@ -1011,7 +1010,9 @@ export class DriverPdfService {
   private initials(name?: string | null): string {
     if (!name?.trim()) return 'DR';
     const parts = name.trim().split(/\s+/).filter(Boolean);
-    return ((parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '')).toUpperCase() || 'DR';
+    return (
+      ((parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '')).toUpperCase() || 'DR'
+    );
   }
 
   private toDate(value?: string | Date | null): Date | null {
@@ -1020,7 +1021,9 @@ export class DriverPdfService {
       return Number.isNaN(value.getTime()) ? null : value;
     }
     const raw = String(value);
-    const d = new Date(raw.includes('T') ? raw : `${raw.slice(0, 10)}T00:00:00`);
+    const d = new Date(
+      raw.includes('T') ? raw : `${raw.slice(0, 10)}T00:00:00`,
+    );
     return Number.isNaN(d.getTime()) ? null : d;
   }
 

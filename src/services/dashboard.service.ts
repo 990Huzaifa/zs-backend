@@ -431,7 +431,10 @@ export class DashboardService {
     const [inboundRows, outboundRows] = await Promise.all([
       this.inventoryLogRepo
         .createQueryBuilder('log')
-        .select(`TO_CHAR(log.createdAt AT TIME ZONE 'UTC', 'YYYY-MM-DD')`, 'date')
+        .select(
+          `TO_CHAR(log.createdAt AT TIME ZONE 'UTC', 'YYYY-MM-DD')`,
+          'date',
+        )
         .addSelect('COALESCE(SUM(log.noOfCartons), 0)', 'total')
         .where('log.logType = :logType', { logType: LogType.INVENTORY_IN })
         .andWhere('log.createdAt >= :startDate', { startDate })
@@ -496,9 +499,7 @@ export class DashboardService {
       const percentage =
         total === 0 ? 0 : Math.round((stock / total) * 1000) / 10;
       const code =
-        row.shop?.shopCode?.trim() ||
-        row.shop?.branchCode?.trim() ||
-        null;
+        row.shop?.shopCode?.trim() || row.shop?.branchCode?.trim() || null;
 
       return {
         id: row.shopId,
@@ -612,17 +613,12 @@ export class DashboardService {
 
     const cards = SUMMARY_CARDS.map((card) => {
       // Card values are always all-time (no date filter).
-      const value =
-        card.key === 'total' ? allTime.total : allTime[card.status!];
+      const value = card.key === 'total' ? allTime.total : allTime[card.status];
 
       const currentTrendValue =
-        card.key === 'total'
-          ? trendCurrent.total
-          : trendCurrent[card.status!];
+        card.key === 'total' ? trendCurrent.total : trendCurrent[card.status];
       const previousTrendValue =
-        card.key === 'total'
-          ? trendPrevious.total
-          : trendPrevious[card.status!];
+        card.key === 'total' ? trendPrevious.total : trendPrevious[card.status];
       const trend = this.calcTrend(currentTrendValue, previousTrendValue);
 
       return {
@@ -897,7 +893,9 @@ export class DashboardService {
     const [year, month] = today.split('-').map(Number);
 
     if (period === RevenueOverviewPeriod.THIS_MONTH) {
-      const currentStart = this.toDateString(new Date(Date.UTC(year, month - 1, 1)));
+      const currentStart = this.toDateString(
+        new Date(Date.UTC(year, month - 1, 1)),
+      );
       const previousMonthDate = new Date(Date.UTC(year, month - 2, 1));
       const previousStart = this.toDateString(previousMonthDate);
       const previousEnd = this.toDateString(

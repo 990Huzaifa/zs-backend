@@ -4,7 +4,13 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, EntityManager, In, Repository, SelectQueryBuilder } from 'typeorm';
+import {
+  DataSource,
+  EntityManager,
+  In,
+  Repository,
+  SelectQueryBuilder,
+} from 'typeorm';
 import {
   ChangeExpenseVoucherStatusDto,
   CreateExpenseVoucherBatchDto,
@@ -91,9 +97,7 @@ export class ExpenseVouchersService {
         this.formatAmount(entry.paymentAmount);
       } catch (err) {
         if (err instanceof BadRequestException) {
-          throw new BadRequestException(
-            `entries[${i}]: ${err.message}`,
-          );
+          throw new BadRequestException(`entries[${i}]: ${err.message}`);
         }
         throw err;
       }
@@ -107,16 +111,15 @@ export class ExpenseVouchersService {
 
       for (let i = 0; i < dto.entries.length; i++) {
         const entry = dto.entries[i];
-        const voucherNumber = await this.generateUniqueVoucherNumber(
-          repo,
-          i,
-        );
+        const voucherNumber = await this.generateUniqueVoucherNumber(repo, i);
         const row = await repo.save(
-          repo.create(this.buildEntityPayload(entry, {
-            voucherNumber,
-            status: dto.status,
-            createdBy,
-          })),
+          repo.create(
+            this.buildEntityPayload(entry, {
+              voucherNumber,
+              status: dto.status,
+              createdBy,
+            }),
+          ),
         );
         ids.push(row.id);
 
@@ -202,7 +205,10 @@ export class ExpenseVouchersService {
 
   async getPublicQrPng(codeOrId: string) {
     const voucher = await this.findByCodeOrIdOrFail(codeOrId);
-    const links = buildPublicApiLinks('expense-vouchers', voucher.voucherNumber);
+    const links = buildPublicApiLinks(
+      'expense-vouchers',
+      voucher.voucherNumber,
+    );
     const buffer = await buildPublicQrPngBuffer(
       'expense-vouchers',
       voucher.voucherNumber,
@@ -518,10 +524,7 @@ export class ExpenseVouchersService {
     );
   }
 
-  private assertStatusTransition(
-    current: VoucherStatus,
-    next: VoucherStatus,
-  ) {
+  private assertStatusTransition(current: VoucherStatus, next: VoucherStatus) {
     if (current === next) {
       throw new BadRequestException(`Voucher is already ${current}`);
     }
@@ -533,10 +536,7 @@ export class ExpenseVouchersService {
         'Paid vouchers cannot change status (ledger already posted)',
       );
     }
-    if (
-      next !== VoucherStatus.PAID &&
-      next !== VoucherStatus.CANCELLED
-    ) {
+    if (next !== VoucherStatus.PAID && next !== VoucherStatus.CANCELLED) {
       throw new BadRequestException(
         'Pending vouchers can only move to PAID or CANCELLED',
       );
@@ -804,7 +804,10 @@ export class ExpenseVouchersService {
 
   private toResponse(voucher: ExpenseVoucher) {
     const proofImages = voucher.proofImages ?? [];
-    const links = buildPublicApiLinks('expense-vouchers', voucher.voucherNumber);
+    const links = buildPublicApiLinks(
+      'expense-vouchers',
+      voucher.voucherNumber,
+    );
     return {
       id: voucher.id,
       voucherNumber: voucher.voucherNumber,

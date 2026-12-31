@@ -50,10 +50,13 @@ export class DriverExportHandler implements ExportHandler {
     if (recordIds?.length) {
       return this.resolveSelectedIds(recordIds);
     }
-    return this.resolveFilterIds((filters ?? {}) as DriverExportFilters);
+    return this.resolveFilterIds(filters ?? {});
   }
 
-  async loadRecords(ids: string[], mode: ExportMode): Promise<ExportDriverRow[]> {
+  async loadRecords(
+    ids: string[],
+    mode: ExportMode,
+  ): Promise<ExportDriverRow[]> {
     const qb = this.driverRepo
       .createQueryBuilder('driver')
       .leftJoinAndSelect('driver.user', 'user')
@@ -63,14 +66,16 @@ export class DriverExportHandler implements ExportHandler {
       qb.leftJoinAndSelect('driver.documents', 'documents');
     }
     if (mode === ExportMode.DETAIL_PAGES) {
-      qb.leftJoinAndSelect('driver.assignedDrivers', 'assignedDrivers')
-        .leftJoinAndSelect('assignedDrivers.vehicle', 'vehicle');
+      qb.leftJoinAndSelect(
+        'driver.assignedDrivers',
+        'assignedDrivers',
+      ).leftJoinAndSelect('assignedDrivers.vehicle', 'vehicle');
     }
 
     const rows = await qb.getMany();
     const order = new Map(ids.map((id, i) => [id, i]));
     rows.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
-    return rows as ExportDriverRow[];
+    return rows;
   }
 
   async generateFile(

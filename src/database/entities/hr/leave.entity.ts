@@ -85,9 +85,13 @@ export class LeaveRequest {
 }
 
 @Entity('leave_balances')
-@Index('UQ_leave_balances_employee_year_type', ['employeeId', 'year', 'leaveType'], {
-  unique: true,
-})
+@Index(
+  'UQ_leave_balances_employee_year_type',
+  ['employeeId', 'year', 'leaveType'],
+  {
+    unique: true,
+  },
+)
 export class LeaveBalance {
   @PrimaryGeneratedColumn('uuid')
   id: string;

@@ -38,9 +38,7 @@ import {
   ClientStatus,
   ClientWithHeldTaxRate,
 } from '../database/entities/client.entity';
-import {
-  ClientInvoice,
-} from '../database/entities/client-invoice.entity';
+import { ClientInvoice } from '../database/entities/client-invoice.entity';
 import { ClientVoucher } from '../database/entities/client-voucher.entity';
 import {
   BiltyLoading,
@@ -140,11 +138,7 @@ export class ClientsService {
         }),
       );
 
-      await this.ensurePartyAccountsForCategory(
-        category,
-        companyName,
-        manager,
-      );
+      await this.ensurePartyAccountsForCategory(category, companyName, manager);
 
       if (client.isWarehouseOwner) {
         await this.warehousesService.ensureForClient(
@@ -427,9 +421,7 @@ export class ClientsService {
       client.cityId = dto.cityId;
     }
     if (dto.joiningDate !== undefined) {
-      client.joiningDate = dto.joiningDate
-        ? new Date(dto.joiningDate)
-        : null;
+      client.joiningDate = dto.joiningDate ? new Date(dto.joiningDate) : null;
     }
     if (dto.paymentClearingDays !== undefined) {
       client.paymentClearingDays = dto.paymentClearingDays ?? null;
@@ -443,7 +435,10 @@ export class ClientsService {
     if (dto.saleTaxTypeIds !== undefined) {
       client.saleTaxTypes = await this.resolveTaxRules(dto.saleTaxTypeIds);
     }
-    if (dto.saleTaxTypeIds !== undefined && dto.withHeldtaxRates === undefined) {
+    if (
+      dto.saleTaxTypeIds !== undefined &&
+      dto.withHeldtaxRates === undefined
+    ) {
       const nextSaleTaxes = client.saleTaxTypes ?? [];
       const needsRates = nextSaleTaxes.some(
         (rule) => (rule.withHeldtaxRate?.length ?? 0) > 0,
@@ -736,10 +731,7 @@ export class ClientsService {
 
   // ── Pickup locations ──────────────────────────────────────
 
-  async listPickupLocations(
-    clientId: string,
-    status?: ClientStatus,
-  ) {
+  async listPickupLocations(clientId: string, status?: ClientStatus) {
     await this.ensureClientExists(clientId);
     const rows = await this.pickupRepo.find({
       where: status ? { clientId, status } : { clientId },
@@ -878,10 +870,7 @@ export class ClientsService {
 
   // ── Dropoff locations ─────────────────────────────────────
 
-  async listDropoffLocations(
-    clientId: string,
-    status?: ClientStatus,
-  ) {
+  async listDropoffLocations(clientId: string, status?: ClientStatus) {
     await this.ensureClientExists(clientId);
     const rows = await this.dropoffRepo.find({
       where: status ? { clientId, status } : { clientId },

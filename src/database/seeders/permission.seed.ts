@@ -230,11 +230,20 @@ export const TENANT_PERMISSIONS = [
   { code: 'LIST_CASH_BANK_BALANCE', name: 'List Cash & Bank Balance' },
 
   // Transportation products
-  { code: 'CREATE_TRANSPORTATION_PRODUCT', name: 'Create Transportation Product' },
+  {
+    code: 'CREATE_TRANSPORTATION_PRODUCT',
+    name: 'Create Transportation Product',
+  },
   { code: 'VIEW_TRANSPORTATION_PRODUCT', name: 'View Transportation Product' },
   { code: 'LIST_TRANSPORTATION_PRODUCT', name: 'List Transportation Product' },
-  { code: 'UPDATE_TRANSPORTATION_PRODUCT', name: 'Update Transportation Product' },
-  { code: 'DELETE_TRANSPORTATION_PRODUCT', name: 'Delete Transportation Product' },
+  {
+    code: 'UPDATE_TRANSPORTATION_PRODUCT',
+    name: 'Update Transportation Product',
+  },
+  {
+    code: 'DELETE_TRANSPORTATION_PRODUCT',
+    name: 'Delete Transportation Product',
+  },
 
   // Bilty
   { code: 'CREATE_BILTY', name: 'Create Bilty' },
@@ -257,7 +266,10 @@ export const TENANT_PERMISSIONS = [
   { code: 'UPDATE_TRIP', name: 'Update Trip' },
   { code: 'DELETE_TRIP', name: 'Delete Trip' },
   // Edit already-PAID trip expenses (ledger-linked); pending uses UPDATE_TRIP only
-  { code: 'EDIT_PAID_TRIP_OFFICE_EXPENSE', name: 'Edit Paid Trip Office Expense' },
+  {
+    code: 'EDIT_PAID_TRIP_OFFICE_EXPENSE',
+    name: 'Edit Paid Trip Office Expense',
+  },
   { code: 'EDIT_PAID_TRIP_PUMP_EXPENSE', name: 'Edit Paid Trip Pump Expense' },
   { code: 'EDIT_PAID_TRIP_FUEL_EXPENSE', name: 'Edit Paid Trip Fuel Expense' },
   { code: 'EDIT_PAID_TRIP_MTAG_EXPENSE', name: 'Edit Paid Trip Mtag Expense' },
@@ -265,7 +277,10 @@ export const TENANT_PERMISSIONS = [
     code: 'EDIT_PAID_TRIP_MAINTENACE_EXPENSE',
     name: 'Edit Paid Trip Maintenance Expense',
   },
-  { code: 'EDIT_PAID_TRIP_OTHER_EXPENSE', name: 'Edit Paid Trip Other Expense' },
+  {
+    code: 'EDIT_PAID_TRIP_OTHER_EXPENSE',
+    name: 'Edit Paid Trip Other Expense',
+  },
 
   // Maintenance — Job cards
   { code: 'CREATE_JOB_CARD', name: 'Create Job Card' },
@@ -301,15 +316,36 @@ export const TENANT_PERMISSIONS = [
   // Maintenance — Inventory
   { code: 'VIEW_MAINTENANCE_INVENTORY', name: 'View Maintenance Inventory' },
   { code: 'LIST_MAINTENANCE_INVENTORY', name: 'List Maintenance Inventory' },
-  { code: 'ADJUST_MAINTENANCE_INVENTORY', name: 'Adjust Maintenance Inventory' },
+  {
+    code: 'ADJUST_MAINTENANCE_INVENTORY',
+    name: 'Adjust Maintenance Inventory',
+  },
 
   // Maintenance — Stock issues
-  { code: 'CREATE_MAINTENANCE_STOCK_ISSUE', name: 'Create Maintenance Stock Issue' },
-  { code: 'VIEW_MAINTENANCE_STOCK_ISSUE', name: 'View Maintenance Stock Issue' },
-  { code: 'LIST_MAINTENANCE_STOCK_ISSUE', name: 'List Maintenance Stock Issue' },
-  { code: 'UPDATE_MAINTENANCE_STOCK_ISSUE', name: 'Update Maintenance Stock Issue' },
-  { code: 'DELETE_MAINTENANCE_STOCK_ISSUE', name: 'Delete Maintenance Stock Issue' },
-  { code: 'APPROVE_MAINTENANCE_STOCK_ISSUE', name: 'Approve Maintenance Stock Issue' },
+  {
+    code: 'CREATE_MAINTENANCE_STOCK_ISSUE',
+    name: 'Create Maintenance Stock Issue',
+  },
+  {
+    code: 'VIEW_MAINTENANCE_STOCK_ISSUE',
+    name: 'View Maintenance Stock Issue',
+  },
+  {
+    code: 'LIST_MAINTENANCE_STOCK_ISSUE',
+    name: 'List Maintenance Stock Issue',
+  },
+  {
+    code: 'UPDATE_MAINTENANCE_STOCK_ISSUE',
+    name: 'Update Maintenance Stock Issue',
+  },
+  {
+    code: 'DELETE_MAINTENANCE_STOCK_ISSUE',
+    name: 'Delete Maintenance Stock Issue',
+  },
+  {
+    code: 'APPROVE_MAINTENANCE_STOCK_ISSUE',
+    name: 'Approve Maintenance Stock Issue',
+  },
 
   { code: 'CREATE_MAINTENANCE_VOUCHER', name: 'Create Maintenance Voucher' },
   { code: 'VIEW_MAINTENANCE_VOUCHER', name: 'View Maintenance Voucher' },

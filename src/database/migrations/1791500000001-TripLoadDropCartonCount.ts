@@ -3,9 +3,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
 /**
  * Drop cartonCount from trip UC/DC loads — use bilty.noOfPackages instead.
  */
-export class TripLoadDropCartonCount1791500000001
-  implements MigrationInterface
-{
+export class TripLoadDropCartonCount1791500000001 implements MigrationInterface {
   name = 'TripLoadDropCartonCount1791500000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

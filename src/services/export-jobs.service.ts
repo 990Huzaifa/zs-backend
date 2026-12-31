@@ -81,9 +81,7 @@ export class ExportJobsService {
       );
     }
 
-    const expiresAt = new Date(
-      Date.now() + RETENTION_HOURS * 60 * 60 * 1000,
-    );
+    const expiresAt = new Date(Date.now() + RETENTION_HOURS * 60 * 60 * 1000);
 
     const job = await this.jobRepo.save(
       this.jobRepo.create({
@@ -125,20 +123,12 @@ export class ExportJobsService {
     return this.toResponse(job);
   }
 
-  async getJob(
-    entityType: ExportEntityType,
-    user: User,
-    jobId: string,
-  ) {
+  async getJob(entityType: ExportEntityType, user: User, jobId: string) {
     const job = await this.findAccessibleJob(entityType, user, jobId);
     return this.toResponse(job);
   }
 
-  async downloadJob(
-    entityType: ExportEntityType,
-    user: User,
-    jobId: string,
-  ) {
+  async downloadJob(entityType: ExportEntityType, user: User, jobId: string) {
     const job = await this.findAccessibleJob(entityType, user, jobId);
 
     if (
@@ -275,9 +265,7 @@ export class ExportJobsService {
         severity: completed
           ? NotificationSeverity.SUCCESS
           : NotificationSeverity.WARNING,
-        title: completed
-          ? `${label} export ready`
-          : `${label} export failed`,
+        title: completed ? `${label} export ready` : `${label} export failed`,
         message: completed
           ? `Your ${label.toLowerCase()} export (${job.mode}/${job.format}) is ready${
               job.fileName ? `: ${job.fileName}` : ''

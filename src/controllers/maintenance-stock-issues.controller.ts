@@ -43,10 +43,7 @@ export class MaintenanceStockIssuesController {
     @Req() req: Request,
     @Body() dto: CreateMaintenanceStockIssueDto,
   ) {
-    return this.stockIssuesService.create(
-      dto,
-      buildActivityContext(user, req),
-    );
+    return this.stockIssuesService.create(dto, buildActivityContext(user, req));
   }
 
   @Get()
@@ -102,10 +99,7 @@ export class MaintenanceStockIssuesController {
     @Req() req: Request,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    return this.stockIssuesService.remove(
-      id,
-      buildActivityContext(user, req),
-    );
+    return this.stockIssuesService.remove(id, buildActivityContext(user, req));
   }
 
   @Put(':id/items')

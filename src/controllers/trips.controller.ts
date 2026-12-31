@@ -108,11 +108,7 @@ export class TripsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateTripDto,
   ) {
-    return this.tripsService.update(
-      id,
-      dto,
-      buildActivityContext(user, req),
-    );
+    return this.tripsService.update(id, dto, buildActivityContext(user, req));
   }
 
   @Patch(':id/status')

@@ -87,7 +87,10 @@ export function calculateAttendanceMetrics(
   }
 
   const lateRaw = minutesBetween(input.scheduledStartAt, input.firstCheckIn);
-  const lateMinutes = Math.max(0, lateRaw - Math.max(0, input.graceMinutes || 0));
+  const lateMinutes = Math.max(
+    0,
+    lateRaw - Math.max(0, input.graceMinutes || 0),
+  );
 
   let earlyLeaveMinutes = 0;
   let spanMinutes = 0;
@@ -146,7 +149,9 @@ export function calculateAttendanceMetrics(
   };
 }
 
-export function readPolicySnapshot(snapshot: Record<string, unknown> | null | undefined): {
+export function readPolicySnapshot(
+  snapshot: Record<string, unknown> | null | undefined,
+): {
   requiredWorkMinutes: number;
   graceMinutes: number;
   allowedBreakMinutes: number;
@@ -278,7 +283,10 @@ export function addDays(isoDate: string, days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-export function monthBounds(year: number, month1to12: number): {
+export function monthBounds(
+  year: number,
+  month1to12: number,
+): {
   fromDate: string;
   toDate: string;
 } {

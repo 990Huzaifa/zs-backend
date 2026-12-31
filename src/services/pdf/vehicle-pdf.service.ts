@@ -244,9 +244,7 @@ export class VehiclePdfService {
     contentW: number,
   ): number {
     const h = 62;
-    doc
-      .roundedRect(MARGIN, y, contentW, h, 10)
-      .fillAndStroke(MINT, '#d9e8b8');
+    doc.roundedRect(MARGIN, y, contentW, h, 10).fillAndStroke(MINT, '#d9e8b8');
 
     // Truck icon box
     const iconX = MARGIN + 12;
@@ -284,8 +282,7 @@ export class VehiclePdfService {
     // Right meta: type / size-capacity / registered
     const metaW = 78;
     const metaGap = 10;
-    const metaStart =
-      MARGIN + contentW - (metaW * 3 + metaGap * 2) - 8;
+    const metaStart = MARGIN + contentW - (metaW * 3 + metaGap * 2) - 8;
     const typeName = this.dash(vehicle.vehicleType?.name);
     const sizeCap = this.sizeCapacity(vehicle);
     const registered = this.fmtDate(vehicle.createdAt);
@@ -324,15 +321,13 @@ export class VehiclePdfService {
     const rightX = MARGIN + colW + gap;
 
     const ownershipLabel =
-      OWNERSHIP_LABELS[vehicle.ownership as VehicleOwnerShip] ??
-      String(vehicle.ownership ?? '—');
+      OWNERSHIP_LABELS[vehicle.ownership] ?? String(vehicle.ownership ?? '—');
     const desigLabel =
-      DESIGNATION_LABELS[vehicle.Designation as Designation] ??
+      DESIGNATION_LABELS[vehicle.Designation] ??
       String(vehicle.Designation ?? '—');
     const measurement = vehicle.vehicleType?.measurement
-      ? (MEASUREMENT_LABELS[
-          vehicle.vehicleType.measurement as VehicleTypeMeasurement
-        ] ?? String(vehicle.vehicleType.measurement))
+      ? (MEASUREMENT_LABELS[vehicle.vehicleType.measurement] ??
+        String(vehicle.vehicleType.measurement))
       : '—';
 
     const imageCount =
@@ -348,11 +343,19 @@ export class VehiclePdfService {
       ['Owner Last Name', this.dash(vehicle.ownerLastName)],
     ]);
 
-    rightY = this.drawCard(doc, rightX, rightY, colW, 'Contact Person', [
-      ['Name', this.dash(vehicle.contactPersonName)],
-      ['Phone', this.dash(vehicle.contactNo)],
-      ['Designation', desigLabel],
-    ], { designationPill: true });
+    rightY = this.drawCard(
+      doc,
+      rightX,
+      rightY,
+      colW,
+      'Contact Person',
+      [
+        ['Name', this.dash(vehicle.contactPersonName)],
+        ['Phone', this.dash(vehicle.contactNo)],
+        ['Designation', desigLabel],
+      ],
+      { designationPill: true },
+    );
 
     leftY = this.drawCard(doc, leftX, leftY, colW, 'Vehicle Information', [
       ['Registration No', this.dash(vehicle.regNo)],
@@ -444,7 +447,7 @@ export class VehiclePdfService {
         });
 
       const valueX = x + w * 0.42 + 8;
-      const valueW = w - (w * 0.42) - 20;
+      const valueW = w - w * 0.42 - 20;
 
       if (opts?.designationPill && label === 'Designation') {
         this.drawDesigPill(doc, value, valueX + valueW - 78, rowY + 2, 78);
@@ -548,9 +551,7 @@ export class VehiclePdfService {
     title: string,
     msg: string,
   ) {
-    doc
-      .roundedRect(x, y, w, h, 8)
-      .fillAndStroke('#fafbfd', '#d1d5db');
+    doc.roundedRect(x, y, w, h, 8).fillAndStroke('#fafbfd', '#d1d5db');
 
     doc
       .fillColor(NAVY)
@@ -581,8 +582,7 @@ export class VehiclePdfService {
   ): number {
     const h = 40;
     const cellW = contentW / 3;
-    const location =
-      this.locationFromAddress(branding.addressLine) || '—';
+    const location = this.locationFromAddress(branding.addressLine) || '—';
     const phone = branding.phone || branding.ptcl || '—';
     const email = branding.email || '—';
 
@@ -741,9 +741,7 @@ export class VehiclePdfService {
     y: number,
     w: number,
   ) {
-    doc
-      .roundedRect(x, y, w, 14, 7)
-      .fillAndStroke('#f0fdf4', '#bbf7d0');
+    doc.roundedRect(x, y, w, 14, 7).fillAndStroke('#f0fdf4', '#bbf7d0');
     doc
       .fillColor('#15803d')
       .font('Helvetica-Bold')
@@ -777,8 +775,16 @@ export class VehiclePdfService {
       .strokeColor(NAVY)
       .lineWidth(1.4)
       .stroke();
-    doc.circle(cx - 6, cy + 6, 2.5).strokeColor(NAVY).lineWidth(1.4).stroke();
-    doc.circle(cx + 6, cy + 6, 2.5).strokeColor(NAVY).lineWidth(1.4).stroke();
+    doc
+      .circle(cx - 6, cy + 6, 2.5)
+      .strokeColor(NAVY)
+      .lineWidth(1.4)
+      .stroke();
+    doc
+      .circle(cx + 6, cy + 6, 2.5)
+      .strokeColor(NAVY)
+      .lineWidth(1.4)
+      .stroke();
   }
 
   private drawLogoFallback(
@@ -805,8 +811,7 @@ export class VehiclePdfService {
       .join(' ')
       .trim();
     const ownership =
-      OWNERSHIP_LABELS[vehicle.ownership as VehicleOwnerShip] ??
-      String(vehicle.ownership ?? '');
+      OWNERSHIP_LABELS[vehicle.ownership] ?? String(vehicle.ownership ?? '');
     const parts = [branding.name, ownership];
     if (owner) parts.unshift(owner);
     return parts.join(' · ');
@@ -856,7 +861,9 @@ export class VehiclePdfService {
         DEFAULT_BUSINESS_INFO.tagLine ||
         'Move today for a brighter tomorrow',
       addressLine:
-        (value.primaryAddress ?? '').trim() || DEFAULT_BUSINESS_INFO.primaryAddress || '',
+        (value.primaryAddress ?? '').trim() ||
+        DEFAULT_BUSINESS_INFO.primaryAddress ||
+        '',
       phone: (value.phone ?? '').trim() || DEFAULT_BUSINESS_INFO.phone || '',
       ptcl: (value.ptcl ?? '').trim() || '',
       email: (value.email ?? '').trim() || DEFAULT_BUSINESS_INFO.email || '',

@@ -62,8 +62,7 @@ export class VendorLedgerService {
       throw new NotFoundException('Vendor not found');
     }
 
-    const displayName =
-      vendor.vendorName?.trim() || vendor.ownerName.trim();
+    const displayName = vendor.vendorName?.trim() || vendor.ownerName.trim();
     const partyAccount = await this.resolvePartyAccount(displayName);
 
     if (!partyAccount) {
@@ -304,7 +303,8 @@ export class VendorLedgerService {
       ) {
         invoiceIds.push(tx.referenceId);
       } else if (
-        tx.referenceType === AccountTransactionReferenceType.VENDOR_VOUCHER_VENDOR
+        tx.referenceType ===
+        AccountTransactionReferenceType.VENDOR_VOUCHER_VENDOR
       ) {
         voucherIds.push(tx.referenceId);
       } else if (
@@ -315,10 +315,7 @@ export class VendorLedgerService {
       }
     }
 
-    const map = new Map<
-      string,
-      { reference: string; particulars: string }
-    >();
+    const map = new Map<string, { reference: string; particulars: string }>();
 
     if (invoiceIds.length) {
       const invoices = await this.invoiceRepo.find({

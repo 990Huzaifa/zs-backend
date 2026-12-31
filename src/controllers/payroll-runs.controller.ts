@@ -38,10 +38,7 @@ export class PayrollRunsController {
     @Req() req: Request,
     @Body() dto: CreatePayrollRunDto,
   ) {
-    return this.payrollRunsService.create(
-      dto,
-      buildActivityContext(user, req),
-    );
+    return this.payrollRunsService.create(dto, buildActivityContext(user, req));
   }
 
   @Get()
@@ -93,10 +90,7 @@ export class PayrollRunsController {
     @Req() req: Request,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    return this.payrollRunsService.approve(
-      id,
-      buildActivityContext(user, req),
-    );
+    return this.payrollRunsService.approve(id, buildActivityContext(user, req));
   }
 
   @Post(':id/mark-paid')

@@ -169,10 +169,7 @@ export class VehiclesService {
     };
   }
 
-  async create(
-    dto: CreateVehicleDto,
-    activity?: ActivityActorContext,
-  ) {
+  async create(dto: CreateVehicleDto, activity?: ActivityActorContext) {
     await this.ensureUniqueRegNo(dto.regNo);
     const masters = await this.resolveMasters(
       dto.vehicleTypeId,
@@ -270,7 +267,10 @@ export class VehiclesService {
 
     return {
       data: data.map((v) => ({
-        ...this.toVehicleResponse(v, accountByRegNo.get(v.regNo.trim()) ?? null),
+        ...this.toVehicleResponse(
+          v,
+          accountByRegNo.get(v.regNo.trim()) ?? null,
+        ),
         firstDriver: firstDriverByVehicleId.get(v.id) ?? null,
       })),
       meta: {
@@ -374,9 +374,7 @@ export class VehiclesService {
       vehicle.ownerLastName = dto.ownerLastName.trim();
     }
     if (dto.joiningDate !== undefined) {
-      vehicle.joiningDate = dto.joiningDate
-        ? new Date(dto.joiningDate)
-        : null;
+      vehicle.joiningDate = dto.joiningDate ? new Date(dto.joiningDate) : null;
     }
     if (dto.contactPersonName !== undefined) {
       vehicle.contactPersonName = dto.contactPersonName.trim();
@@ -400,10 +398,7 @@ export class VehiclesService {
     }
 
     await this.vehicleRepo.save(vehicle);
-    const account = await this.syncVehicleAccount(
-      previousRegNo,
-      vehicle.regNo,
-    );
+    const account = await this.syncVehicleAccount(previousRegNo, vehicle.regNo);
     const result = await this.findByIdOrFail(id);
     await this.activitiesService.logAction(
       {
@@ -620,10 +615,7 @@ export class VehiclesService {
     return { message: 'Vehicle document deleted' };
   }
 
-  private toVehicleResponse(
-    vehicle: Vehicle,
-    account?: ChartOfAccount | null,
-  ) {
+  private toVehicleResponse(vehicle: Vehicle, account?: ChartOfAccount | null) {
     const vehicleImages = vehicle.vehicleImages ?? [];
     return {
       ...vehicle,
@@ -680,9 +672,7 @@ export class VehiclesService {
   private async loadVehicleAccountsByRegNos(
     regNos: string[],
   ): Promise<Map<string, ChartOfAccount>> {
-    const names = [
-      ...new Set(regNos.map((r) => r.trim()).filter(Boolean)),
-    ];
+    const names = [...new Set(regNos.map((r) => r.trim()).filter(Boolean))];
     const map = new Map<string, ChartOfAccount>();
     if (!names.length) return map;
 
@@ -738,7 +728,8 @@ export class VehiclesService {
       map.set(vehicleId, {
         name: pick.driver.user?.name ?? pick.name ?? null,
         employeeId: pick.driver.user?.code ?? null,
-        phone: pick.driver.phone ?? pick.driver.user?.phone ?? pick.phone ?? null,
+        phone:
+          pick.driver.phone ?? pick.driver.user?.phone ?? pick.phone ?? null,
       });
     }
 

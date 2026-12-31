@@ -12,10 +12,7 @@ import {
 import type { Request } from 'express';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { RequirePermissions } from '../auth/decorators/require-permission.decorator';
-import {
-  PayslipListQueryDto,
-  UpdatePayslipDto,
-} from '../auth/dto/hr.dto';
+import { PayslipListQueryDto, UpdatePayslipDto } from '../auth/dto/hr.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { PermissionGuard } from '../auth/guards/permission.guard';
 import { buildActivityContext } from '../common/activity/activity-context';

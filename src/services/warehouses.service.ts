@@ -123,9 +123,7 @@ export class WarehousesService {
   /**
    * Dropdown — id + warehouseCode (label).
    */
-  async listUtility(
-    opts: { search?: string; clientId?: string } = {},
-  ) {
+  async listUtility(opts: { search?: string; clientId?: string } = {}) {
     const qb = this.warehouseRepo
       .createQueryBuilder('warehouse')
       .leftJoin('warehouse.client', 'client')
