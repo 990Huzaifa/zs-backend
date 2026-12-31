@@ -455,7 +455,7 @@ export class VendorInvoicePdfService {
     contentW: number,
   ): number {
     const gap = 6;
-    const w = (contentW - gap * 3) / 4;
+    const w = (contentW - gap * 2) / 3;
     const h = 34;
     const cards: Array<{
       label: string;
@@ -472,11 +472,6 @@ export class VendorInvoicePdfService {
         label: 'RECORDS',
         value: String(invoice.items?.length ?? 0),
         icon: 'box',
-      },
-      {
-        label: 'CREATED',
-        value: this.fmtDateTime(invoice.createdAt),
-        icon: 'calendar',
       },
     ];
     cards.forEach((card, i) => {
@@ -917,20 +912,6 @@ export class VendorInvoicePdfService {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
-    });
-  }
-
-  private fmtDateTime(iso?: string | Date | null): string {
-    if (!iso) return '—';
-    const d = iso instanceof Date ? iso : new Date(iso);
-    if (Number.isNaN(d.getTime())) return '—';
-    return d.toLocaleString('en-US', {
-      timeZone: DISPLAY_TZ,
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
     });
   }
 
