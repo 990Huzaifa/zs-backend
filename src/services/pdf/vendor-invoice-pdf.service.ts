@@ -8,7 +8,6 @@ import { InjectRepository } from '@nestjs/typeorm';
 import PDFDocument from 'pdfkit';
 import * as QRCode from 'qrcode';
 import { Repository } from 'typeorm';
-import { buildCode128PngBuffer } from '../../common/utils/barcode.util';
 import { formatVendorInvoiceLineDescription } from '../../common/utils/ledger-description.util';
 import {
   BusinessInfoSettingValue,
@@ -100,10 +99,6 @@ export class VendorInvoicePdfService {
     try {
       const branding = await this.resolveBranding();
       const logoBuf = await this.fetchImageBuffer(branding.logoUrl);
-      const barcodePng = await buildCode128PngBuffer(invoiceNo, {
-        scale: 2,
-        height: 10,
-      });
       const qrPng = await this.buildInvoiceQrPng(invoice.id);
       const rows = this.toPrintRows(invoice);
       const total =
@@ -132,7 +127,6 @@ export class VendorInvoicePdfService {
             invoice,
             branding,
             logoBuf,
-            barcodePng,
             qrPng,
             rows: page.rows,
             pageIndex,
@@ -165,7 +159,10 @@ export class VendorInvoicePdfService {
       const tx = item.transaction;
       const credit = Number(tx?.creditAmount ?? tx?.debitAmount ?? 0) || 0;
       const description =
-        formatVendorInvoiceLineDescription(tx?.description) ||
+        formatVendorInvoiceLineDescription(
+          tx?.description,
+          tx?.creditAmount ?? tx?.debitAmount,
+        ) ||
         tx?.description?.trim() ||
         '—';
       return {
@@ -282,7 +279,6 @@ export class VendorInvoicePdfService {
       invoice: InvoiceDetail;
       branding: PrintBranding;
       logoBuf: Buffer | null;
-      barcodePng: Buffer;
       qrPng: Buffer | null;
       rows: PrintRow[];
       pageIndex: number;
@@ -318,7 +314,6 @@ export class VendorInvoicePdfService {
       invoice: InvoiceDetail;
       branding: PrintBranding;
       logoBuf: Buffer | null;
-      barcodePng: Buffer;
     },
   ): number {
     const top = MARGIN;
@@ -330,31 +325,8 @@ export class VendorInvoicePdfService {
       }
     }
 
-    const barcodeW = 118;
-    const barcodeX = PAGE_W - MARGIN - barcodeW;
-    doc.image(opts.barcodePng, barcodeX, top, {
-      width: barcodeW,
-      height: 32,
-    });
-    doc
-      .fillColor('#111111')
-      .font('Helvetica-Bold')
-      .fontSize(9)
-      .text(opts.invoice.invoiceNumber || opts.invoice.id, barcodeX, top + 34, {
-        width: barcodeW,
-        align: 'right',
-      });
-    doc
-      .fillColor(MUTED)
-      .font('Helvetica')
-      .fontSize(8)
-      .text('Office Copy', barcodeX, top + 46, {
-        width: barcodeW,
-        align: 'right',
-      });
-
     const centerX = MARGIN + 60;
-    const centerW = barcodeX - centerX - 8;
+    const centerW = PAGE_W - MARGIN * 2 - 120;
     doc
       .fillColor('#111111')
       .font('Helvetica-Bold')

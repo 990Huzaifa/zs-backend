@@ -906,6 +906,7 @@ export class VendorInvoicesService {
               transactionDate: item.transaction.transactionDate,
               description: formatVendorInvoiceLineDescription(
                 item.transaction.description,
+                item.transaction.creditAmount ?? item.transaction.debitAmount,
               ),
               vehicleRegNo: vehicleByTxId.get(item.transaction.id) || null,
               debitAmount:
