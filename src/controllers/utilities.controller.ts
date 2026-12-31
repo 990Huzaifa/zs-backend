@@ -1326,6 +1326,29 @@ export class UtilitiesController {
   }
 
   /**
+   * Trip expense chain — locations for the selected vendor.
+   */
+  @Get('vendors/:vendorId/locations')
+  @RequirePermissions(
+    'LIST_TRIP',
+    'VIEW_TRIP',
+    'CREATE_TRIP',
+    'UPDATE_TRIP',
+    'LIST_VENDOR',
+    'VIEW_VENDOR',
+    'CREATE_VENDOR',
+    'UPDATE_VENDOR',
+    'LIST_VENDOR_RATE',
+    'VIEW_VENDOR_RATE',
+  )
+  async listVendorLocations(
+    @Param('vendorId', ParseUUIDPipe) vendorId: string,
+  ) {
+    const data = await this.vendorsService.listLocations(vendorId);
+    return { data };
+  }
+
+  /**
    * Trip expense chain step 3 — products that have rates for this vendor.
    */
   @Get('vendors/:vendorId/products')

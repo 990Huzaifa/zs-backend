@@ -551,6 +551,17 @@ export class VendorsService {
     if (count <= 1) {
       throw new BadRequestException('Vendor must keep at least one location');
     }
+    const usedOnExpense = await this.dataSource.query<
+      Array<{ '?column?': number }>
+    >(
+      `SELECT 1 FROM "trip_pump_expenses" WHERE "vendorLocationId" = $1 LIMIT 1`,
+      [locationId],
+    );
+    if (usedOnExpense.length) {
+      throw new BadRequestException(
+        'Cannot delete a location that is used on trip expenses',
+      );
+    }
     await this.locationRepo.delete({ id: locationId, vendorId });
 
     await this.activitiesService.logAction(

@@ -88,6 +88,7 @@ import {
 } from '../database/entities/vehicle.entity';
 import {
   Vendor,
+  VendorLocation,
   VendorProduct,
 } from '../database/entities/vendor/vendor.entity';
 import { COA_PARENT_CODES } from '../database/chart-of-accounts/constants/coa-parent-codes';
@@ -182,6 +183,8 @@ export class TripsService {
     private readonly vendorRepo: Repository<Vendor>,
     @InjectRepository(VendorProduct)
     private readonly vendorProductRepo: Repository<VendorProduct>,
+    @InjectRepository(VendorLocation)
+    private readonly vendorLocationRepo: Repository<VendorLocation>,
     @InjectRepository(ClientRate)
     private readonly clientRateRepo: Repository<ClientRate>,
     private readonly dataSource: DataSource,
@@ -1495,10 +1498,12 @@ export class TripsService {
 
     if (
       isPaid &&
-      (dto.vendorId !== undefined || dto.vendorProductId !== undefined)
+      (dto.vendorId !== undefined ||
+        dto.vendorProductId !== undefined ||
+        dto.vendorLocationId !== undefined)
     ) {
       throw new BadRequestException(
-        'Cannot change vendor/product on a paid expense',
+        'Cannot change vendor/product/location on a paid expense',
       );
     }
 
@@ -1506,6 +1511,18 @@ export class TripsService {
       await this.ensureVendor(dto.vendorId);
       row.vendorId = dto.vendorId;
       row.vendorAccountId = await this.resolveVendorAccountId(dto.vendorId);
+    }
+    if (dto.vendorLocationId !== undefined || dto.vendorId !== undefined) {
+      const requestedLocationId =
+        dto.vendorLocationId !== undefined
+          ? dto.vendorLocationId
+          : dto.vendorId !== undefined
+            ? null
+            : row.vendorLocationId;
+      row.vendorLocationId = await this.resolveVendorLocationId(
+        row.vendorId,
+        requestedLocationId,
+      );
     }
     if (dto.vendorProductId !== undefined) {
       if (dto.vendorProductId) {
@@ -2766,7 +2783,12 @@ export class TripsService {
       upcountryLoads: { client: true, bilty: true },
       downcountryLoads: { client: true, bilty: true },
       officeExpenses: { assetAccount: true },
-      pumpExpenses: { vendor: true, vendorAccount: true },
+      pumpExpenses: {
+        vendor: true,
+        vendorAccount: true,
+        vendorLocation: { city: true, state: true },
+        vendorProduct: true,
+      },
       mtagExpenses: { assetAccount: true },
       maintenaceExpenses: { assetAccount: true },
       otherExpenses: { assetAccount: true },
@@ -2906,6 +2928,7 @@ export class TripsService {
   private async validatePumpExpenses(items: CreateTripPumpExpenseDto[]) {
     for (const item of items) {
       await this.ensureVendor(item.vendorId);
+      await this.resolveVendorLocationId(item.vendorId, item.vendorLocationId);
       if (item.vendorProductId) {
         await this.ensureVendorProduct(item.vendorProductId);
       }
@@ -2942,6 +2965,34 @@ export class TripsService {
         `Vendor product not found: ${vendorProductId}`,
       );
     }
+  }
+
+  /**
+   * Use the selected location when it belongs to the vendor.
+   * If omitted, fall back to the vendor's oldest location.
+   */
+  private async resolveVendorLocationId(
+    vendorId: string,
+    vendorLocationId?: string | null,
+  ): Promise<string | null> {
+    const requested = vendorLocationId?.trim() || '';
+    if (requested) {
+      const location = await this.vendorLocationRepo.findOne({
+        where: { id: requested, vendorId },
+      });
+      if (!location) {
+        throw new BadRequestException(
+          `Vendor location not found for this vendor: ${requested}`,
+        );
+      }
+      return location.id;
+    }
+
+    const primary = await this.vendorLocationRepo.findOne({
+      where: { vendorId },
+      order: { createdAt: 'ASC', id: 'ASC' },
+    });
+    return primary?.id ?? null;
   }
 
   /** Resolve vendor's linked PARTY_PAYABLE leaf under Vendor Payables. */
@@ -3184,6 +3235,10 @@ export class TripsService {
     const rows: TripPumpExpense[] = [];
     for (const item of items) {
       const vendorAccountId = await this.resolveVendorAccountId(item.vendorId);
+      const vendorLocationId = await this.resolveVendorLocationId(
+        item.vendorId,
+        item.vendorLocationId,
+      );
       lastCode = await this.nextExpenseVoucherNumber(
         manager,
         TripPumpExpense,
@@ -3195,6 +3250,7 @@ export class TripsService {
           tripId,
           voucherNumber: lastCode,
           vendorId: item.vendorId,
+          vendorLocationId,
           vendorAccountId,
           vendorProductId: item.vendorProductId?.trim()
             ? item.vendorProductId

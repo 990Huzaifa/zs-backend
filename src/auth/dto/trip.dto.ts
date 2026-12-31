@@ -170,6 +170,11 @@ export class CreateTripPumpExpenseDto {
   @IsOptional()
   @ValidateIf((_, v) => v !== null && v !== '')
   @IsUUID()
+  vendorLocationId?: string | null;
+
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null && v !== '')
+  @IsUUID()
   vendorProductId?: string | null;
 
   @IsOptional()
@@ -548,6 +553,11 @@ export class UpdateTripPumpExpenseDto {
   @IsOptional()
   @IsUUID()
   vendorId?: string;
+
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null && v !== '')
+  @IsUUID()
+  vendorLocationId?: string | null;
 
   @IsOptional()
   @ValidateIf((_, v) => v !== null && v !== '')

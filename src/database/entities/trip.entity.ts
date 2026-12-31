@@ -13,7 +13,7 @@ import { ChartOfAccount } from './chart-of-account.entity';
 import { Client } from './client.entity';
 import { Driver } from './driver.entity';
 import { Vehicle } from './vehicle.entity';
-import { Vendor, VendorProduct } from './vendor/vendor.entity';
+import { Vendor, VendorLocation, VendorProduct } from './vendor/vendor.entity';
 
 export enum TripLoadType {
   UPCOUNTRY = 'UPCOUNTRY',
@@ -397,6 +397,16 @@ export class TripPumpExpense {
   @ManyToOne(() => Vendor, { nullable: false, onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'vendorId' })
   vendor: Vendor;
+
+  @Column({ type: 'uuid', nullable: true })
+  vendorLocationId: string | null;
+
+  @ManyToOne(() => VendorLocation, {
+    nullable: true,
+    onDelete: 'RESTRICT',
+  })
+  @JoinColumn({ name: 'vendorLocationId' })
+  vendorLocation: VendorLocation | null;
 
   @Column({ type: 'uuid' })
   vendorAccountId: string;
