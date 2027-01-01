@@ -455,7 +455,7 @@ export class VendorInvoicePdfService {
     contentW: number,
   ): number {
     const gap = 6;
-    const w = (contentW - gap * 2) / 3;
+    const w = (contentW - gap * 3) / 4;
     const h = 34;
     const cards: Array<{
       label: string;
@@ -472,6 +472,11 @@ export class VendorInvoicePdfService {
         label: 'RECORDS',
         value: String(invoice.items?.length ?? 0),
         icon: 'box',
+      },
+      {
+        label: 'CREATED BY',
+        value: invoice.createdByUser?.name?.trim() || '—',
+        icon: 'user',
       },
     ];
     cards.forEach((card, i) => {

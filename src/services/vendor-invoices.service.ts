@@ -151,6 +151,7 @@ export class VendorInvoicesService {
     const qb = this.invoiceRepo
       .createQueryBuilder('invoice')
       .leftJoinAndSelect('invoice.vendor', 'vendor')
+      .leftJoinAndSelect('invoice.createdByUser', 'createdByUser')
       .orderBy('invoice.invoiceDate', 'DESC')
       .addOrderBy('invoice.createdAt', 'DESC')
       .skip(skip)
@@ -741,6 +742,7 @@ export class VendorInvoicesService {
       where: { id },
       relations: {
         vendor: true,
+        createdByUser: true,
         items: { transaction: { chartOfAccount: true } },
       },
       order: { items: { createdAt: 'ASC' } },
@@ -808,6 +810,13 @@ export class VendorInvoicesService {
       ),
       status: invoice.status,
       createdBy: invoice.createdBy,
+      createdByUser: invoice.createdByUser
+        ? {
+            id: invoice.createdByUser.id,
+            name: invoice.createdByUser.name,
+            email: invoice.createdByUser.email,
+          }
+        : null,
       vendor: invoice.vendor
         ? {
             id: invoice.vendor.id,
