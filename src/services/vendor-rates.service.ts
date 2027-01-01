@@ -1139,7 +1139,12 @@ export class VendorRatesService {
     dto: UpdateVendorRateDto,
     activity?: ActivityActorContext,
   ) {
-    const rate = await this.findByIdOrFail(id);
+    // Load without relations so vendorId/productId/locationId FKs persist.
+    // A loaded `vendor`/`location` object would make TypeORM write the old ids back.
+    const rate = await this.rateRepo.findOne({ where: { id } });
+    if (!rate) {
+      throw new NotFoundException('Vendor rate not found');
+    }
     const previousPrice = rate.price;
     const previousEffectiveFromDate = rate.effectiveFromDate
       ? String(rate.effectiveFromDate).slice(0, 10)
