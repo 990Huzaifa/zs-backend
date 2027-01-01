@@ -562,6 +562,17 @@ export class VendorsService {
         'Cannot delete a location that is used on trip expenses',
       );
     }
+    const usedOnRate = await this.dataSource.query<
+      Array<{ '?column?': number }>
+    >(
+      `SELECT 1 FROM "vendor_rates" WHERE "locationId" = $1 LIMIT 1`,
+      [locationId],
+    );
+    if (usedOnRate.length) {
+      throw new BadRequestException(
+        'Cannot delete a location that is used on vendor rates',
+      );
+    }
     await this.locationRepo.delete({ id: locationId, vendorId });
 
     await this.activitiesService.logAction(
@@ -1033,6 +1044,24 @@ export class VendorsService {
       .filter((row) => !keepIds.has(row.id))
       .map((row) => row.id);
     if (removeIds.length) {
+      const usedOnExpense = await manager.query(
+        `SELECT 1 FROM "trip_pump_expenses" WHERE "vendorLocationId" = ANY($1) LIMIT 1`,
+        [removeIds],
+      );
+      if (usedOnExpense.length) {
+        throw new BadRequestException(
+          'Cannot remove a location that is used on trip expenses',
+        );
+      }
+      const usedOnRate = await manager.query(
+        `SELECT 1 FROM "vendor_rates" WHERE "locationId" = ANY($1) LIMIT 1`,
+        [removeIds],
+      );
+      if (usedOnRate.length) {
+        throw new BadRequestException(
+          'Cannot remove a location that is used on vendor rates',
+        );
+      }
       await manager.delete(VendorLocation, removeIds);
     }
   }

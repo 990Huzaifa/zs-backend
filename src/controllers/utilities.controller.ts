@@ -283,6 +283,11 @@ class VendorRateUtilityQueryDto {
   @IsOptional()
   @IsEnum(RateStatus)
   status?: RateStatus;
+
+  /** Optional — scope rates to one vendor location. */
+  @IsOptional()
+  @IsUUID()
+  locationId?: string;
 }
 
 class VendorProductHighestRateQueryDto {
@@ -297,6 +302,11 @@ class VendorProductHighestRateQueryDto {
   @IsOptional()
   @IsUUID()
   vendorId?: string;
+
+  /** Optional — scope to one vendor location. */
+  @IsOptional()
+  @IsUUID()
+  locationId?: string;
 }
 
 class VehicleUtilityQueryDto {
@@ -1396,6 +1406,7 @@ export class UtilitiesController {
     return this.vendorRatesService.listRatesUtility({
       vendorId,
       productId,
+      locationId: query.locationId,
       status: query.status,
     });
   }
@@ -1424,6 +1435,7 @@ export class UtilitiesController {
     return this.vendorRatesService.getHighestRateForProductUtility(productId, {
       date: query.date,
       vendorId: query.vendorId,
+      locationId: query.locationId,
     });
   }
 

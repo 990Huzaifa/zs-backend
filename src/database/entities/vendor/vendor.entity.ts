@@ -181,6 +181,9 @@ export class VendorLocation {
 
   @UpdateDateColumn()
   updatedAt: Date;
+
+  @OneToMany(() => VendorRate, (rate) => rate.location)
+  rates: VendorRate[];
 }
 
 @Entity('vendor_banks')
@@ -303,6 +306,15 @@ export class VendorRate {
   })
   @JoinColumn({ name: 'productId' })
   product: VendorProduct;
+
+  @Column({ type: 'uuid', nullable: true })
+  locationId?: string | null;
+
+  @ManyToOne(() => VendorLocation, (location) => location.rates, {
+    nullable: true,
+  })
+  @JoinColumn({ name: 'locationId' })
+  location?: VendorLocation | null;
 
   @Column({ type: 'varchar', nullable: true })
   locationName?: string | null;

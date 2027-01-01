@@ -11,6 +11,7 @@ import {
   DataSource,
   EntityManager,
   In,
+  IsNull,
   LessThanOrEqual,
   Repository,
 } from 'typeorm';
@@ -34,6 +35,7 @@ import {
 import {
   RateStatus,
   Vendor,
+  VendorLocation,
   VendorProduct,
   VendorRate,
   VendorRateLog,
@@ -61,6 +63,8 @@ export class VendorRatesService {
     private readonly vendorRepo: Repository<Vendor>,
     @InjectRepository(VendorProduct)
     private readonly productRepo: Repository<VendorProduct>,
+    @InjectRepository(VendorLocation)
+    private readonly locationRepo: Repository<VendorLocation>,
     private readonly dataSource: DataSource,
     private readonly activitiesService: ActivitiesService,
     private readonly clientRateFuelAdjustment: ClientRateFuelAdjustmentService,
@@ -141,6 +145,7 @@ export class VendorRatesService {
             status: RateStatus.ACTIVE,
             vendorId: rate.vendorId,
             productId: rate.productId,
+            locationId: rate.locationId ?? null,
             price: rate.price,
             effectiveFromDate: rate.effectiveFromDate,
             source: 'cron',
@@ -175,7 +180,8 @@ export class VendorRatesService {
   async create(dto: CreateVendorRateDto, activity?: ActivityActorContext) {
     await this.ensureVendor(dto.vendorId);
     await this.ensureProduct(dto.productId);
-    await this.ensureUniqueRate(dto.vendorId, dto.productId);
+    await this.ensureLocation(dto.vendorId, dto.locationId);
+    await this.ensureUniqueRate(dto.vendorId, dto.productId, dto.locationId);
 
     const effectiveFromDate = dto.effectiveFromDate.slice(0, 10);
     const today = this.todayUtc();
@@ -189,6 +195,7 @@ export class VendorRatesService {
       this.rateRepo.create({
         vendorId: dto.vendorId,
         productId: dto.productId,
+        locationId: dto.locationId,
         locationName: this.normalizeOptionalText(dto.locationName),
         price: this.formatPrice(dto.price),
         effectiveFromDate,
@@ -209,6 +216,7 @@ export class VendorRatesService {
         metadata: {
           vendorId: rate.vendorId,
           productId: rate.productId,
+          locationId: rate.locationId ?? null,
           price: rate.price,
           status: rate.status,
           effectiveFromDate: rate.effectiveFromDate,
@@ -226,7 +234,7 @@ export class VendorRatesService {
 
   /**
    * Bulk create rates for one vendor (transactional — all succeed or none).
-   * One rate per product — duplicates rejected (use bulk update instead).
+   * One rate per product + location — duplicates rejected (use bulk update instead).
    */
   async createBulk(
     dto: BulkCreateVendorRateDto,
@@ -235,10 +243,11 @@ export class VendorRatesService {
     await this.ensureVendor(dto.vendorId);
 
     const today = this.todayUtc();
-    const seenProducts = new Set<string>();
+    const seenRates = new Set<string>();
     const prepared: Array<{
       vendorId: string;
       productId: string;
+      locationId: string;
       locationName: string | null;
       price: string;
       effectiveFromDate: string;
@@ -248,14 +257,20 @@ export class VendorRatesService {
     for (let i = 0; i < dto.rates.length; i++) {
       const item = dto.rates[i];
       await this.ensureProduct(item.productId);
+      await this.ensureLocation(dto.vendorId, item.locationId);
 
-      if (seenProducts.has(item.productId)) {
+      const rateKey = `${item.productId}|${item.locationId}`;
+      if (seenRates.has(rateKey)) {
         throw new ConflictException(
-          `Duplicate productId in bulk payload at index ${i}`,
+          `Duplicate productId and locationId in bulk payload at index ${i}`,
         );
       }
-      seenProducts.add(item.productId);
-      await this.ensureUniqueRate(dto.vendorId, item.productId);
+      seenRates.add(rateKey);
+      await this.ensureUniqueRate(
+        dto.vendorId,
+        item.productId,
+        item.locationId,
+      );
 
       const effectiveFromDate = item.effectiveFromDate.slice(0, 10);
       let status = item.status ?? RateStatus.SCHEDULED;
@@ -266,6 +281,7 @@ export class VendorRatesService {
       prepared.push({
         vendorId: dto.vendorId,
         productId: item.productId,
+        locationId: item.locationId,
         locationName: this.normalizeOptionalText(item.locationName),
         price: this.formatPrice(item.price),
         effectiveFromDate,
@@ -340,16 +356,26 @@ export class VendorRatesService {
       if (item.productId !== undefined) {
         await this.ensureProduct(item.productId);
       }
+      if (item.locationId !== undefined) {
+        await this.ensureLocation(dto.vendorId, item.locationId);
+      }
     }
 
-    // Pre-validate product uniqueness when productId changes
+    // Pre-validate uniqueness when productId or locationId changes
     for (const item of dto.rates) {
       const current = byId.get(item.id)!;
+      const nextProductId = item.productId ?? current.productId;
+      const nextLocationId = item.locationId ?? current.locationId ?? null;
       if (
-        item.productId !== undefined &&
-        item.productId !== current.productId
+        nextProductId !== current.productId ||
+        nextLocationId !== (current.locationId ?? null)
       ) {
-        await this.ensureUniqueRate(dto.vendorId, item.productId, item.id);
+        await this.ensureUniqueRate(
+          dto.vendorId,
+          nextProductId,
+          nextLocationId,
+          item.id,
+        );
       }
     }
 
@@ -462,6 +488,9 @@ export class VendorRatesService {
       .leftJoinAndSelect('vendor.locations', 'vendorLocation')
       .leftJoinAndSelect('vendorLocation.city', 'vendorCity')
       .leftJoinAndSelect('vendorLocation.state', 'vendorState')
+      .leftJoinAndSelect('rate.location', 'rateLocation')
+      .leftJoinAndSelect('rateLocation.city', 'rateCity')
+      .leftJoinAndSelect('rateLocation.state', 'rateState')
       .leftJoinAndSelect('rate.product', 'product')
       .orderBy('rate.createdAt', 'DESC');
 
@@ -471,6 +500,11 @@ export class VendorRatesService {
     if (query.productId) {
       qb.andWhere('rate.productId = :productId', {
         productId: query.productId,
+      });
+    }
+    if (query.locationId) {
+      qb.andWhere('rate.locationId = :locationId', {
+        locationId: query.locationId,
       });
     }
     // List never returns EXPIRED (price history). Those stay in detail logs only.
@@ -505,6 +539,9 @@ export class VendorRatesService {
           OR product.name ILIKE :search
           OR vendorCity.name ILIKE :search
           OR vendorState.name ILIKE :search
+          OR rateLocation.address ILIKE :search
+          OR rateCity.name ILIKE :search
+          OR rateState.name ILIKE :search
         )`,
         { search: `%${search}%` },
       );
@@ -561,17 +598,30 @@ export class VendorRatesService {
   async listRatesUtility(opts: {
     vendorId: string;
     productId: string;
+    locationId?: string;
     status?: RateStatus;
   }) {
     await this.ensureVendor(opts.vendorId);
     await this.ensureProduct(opts.productId);
+    if (opts.locationId) {
+      await this.ensureLocation(opts.vendorId, opts.locationId);
+    }
 
     const qb = this.rateRepo
       .createQueryBuilder('rate')
       .leftJoinAndSelect('rate.product', 'product')
+      .leftJoinAndSelect('rate.location', 'rateLocation')
+      .leftJoinAndSelect('rateLocation.city', 'rateCity')
+      .leftJoinAndSelect('rateLocation.state', 'rateState')
       .where('rate.vendorId = :vendorId', { vendorId: opts.vendorId })
       .andWhere('rate.productId = :productId', { productId: opts.productId })
       .orderBy('rate.effectiveFromDate', 'DESC');
+
+    if (opts.locationId) {
+      qb.andWhere('rate.locationId = :locationId', {
+        locationId: opts.locationId,
+      });
+    }
 
     qb.andWhere('rate.status = :status', {
       status: opts.status ?? RateStatus.ACTIVE,
@@ -584,12 +634,25 @@ export class VendorRatesService {
         id: rate.id,
         vendorId: rate.vendorId,
         productId: rate.productId,
+        locationId: rate.locationId ?? null,
         locationName: rate.locationName ?? null,
         price: rate.price,
         effectiveFromDate: rate.effectiveFromDate,
         status: rate.status,
         product: rate.product
           ? { id: rate.product.id, name: rate.product.name }
+          : null,
+        location: rate.location
+          ? {
+              id: rate.location.id,
+              address: rate.location.address ?? null,
+              city: rate.location.city
+                ? { id: rate.location.city.id, name: rate.location.city.name }
+                : null,
+              state: rate.location.state
+                ? { id: rate.location.state.id, name: rate.location.state.name }
+                : null,
+            }
           : null,
       })),
       /** Convenience: first ACTIVE rate price for form prefill (null if none). */
@@ -604,7 +667,7 @@ export class VendorRatesService {
    */
   async getHighestRateForProductUtility(
     productId: string,
-    opts: { date: string; vendorId?: string },
+    opts: { date: string; vendorId?: string; locationId?: string },
   ) {
     const product = await this.productRepo.findOne({
       where: { id: productId },
@@ -617,6 +680,18 @@ export class VendorRatesService {
     if (opts.vendorId) {
       await this.ensureVendor(opts.vendorId);
     }
+    if (opts.locationId) {
+      if (opts.vendorId) {
+        await this.ensureLocation(opts.vendorId, opts.locationId);
+      } else {
+        const location = await this.locationRepo.findOne({
+          where: { id: opts.locationId },
+        });
+        if (!location) {
+          throw new NotFoundException('Vendor location not found');
+        }
+      }
+    }
 
     // Do NOT filter by current rate.effectiveFromDate — history may live in logs
     // when the current window starts after `date` (e.g. current from 7-Sep, query 3-Sep).
@@ -628,6 +703,11 @@ export class VendorRatesService {
     if (opts.vendorId) {
       qb.andWhere('rate.vendorId = :vendorId', { vendorId: opts.vendorId });
     }
+    if (opts.locationId) {
+      qb.andWhere('rate.locationId = :locationId', {
+        locationId: opts.locationId,
+      });
+    }
 
     const rates = await qb.getMany();
     if (!rates.length) {
@@ -636,6 +716,7 @@ export class VendorRatesService {
         product: { id: product.id, name: product.name },
         date: asOfDate,
         vendorId: opts.vendorId ?? null,
+        locationId: opts.locationId ?? null,
         highestPrice: null,
         rate: null,
       };
@@ -681,6 +762,7 @@ export class VendorRatesService {
       },
       date: asOfDate,
       vendorId: opts.vendorId ?? null,
+      locationId: opts.locationId ?? best?.rate.locationId ?? null,
       highestPrice: best?.priceAsOf ?? null,
       rate: best
         ? {
@@ -694,6 +776,7 @@ export class VendorRatesService {
                 }
               : null,
             productId: best.rate.productId,
+            locationId: best.rate.locationId ?? null,
             locationName: best.rate.locationName ?? null,
             /** Current row price (may differ from as-of). */
             price: best.rate.price,
@@ -1072,11 +1155,30 @@ export class VendorRatesService {
       await this.ensureProduct(dto.productId);
       rate.productId = dto.productId;
     }
+    if (dto.locationId !== undefined) {
+      rate.locationId = dto.locationId;
+    }
 
     const nextVendorId = rate.vendorId;
     const nextProductId = rate.productId;
-    if (dto.vendorId !== undefined || dto.productId !== undefined) {
-      await this.ensureUniqueRate(nextVendorId, nextProductId, id);
+    const nextLocationId = rate.locationId ?? null;
+    if (nextLocationId) {
+      await this.ensureLocation(nextVendorId, nextLocationId);
+    } else if (dto.vendorId !== undefined || dto.locationId !== undefined) {
+      throw new BadRequestException('locationId is required');
+    }
+
+    if (
+      dto.vendorId !== undefined ||
+      dto.productId !== undefined ||
+      dto.locationId !== undefined
+    ) {
+      await this.ensureUniqueRate(
+        nextVendorId,
+        nextProductId,
+        nextLocationId,
+        id,
+      );
     }
 
     if (dto.locationName !== undefined) {
@@ -1115,6 +1217,7 @@ export class VendorRatesService {
         metadata: {
           vendorId: updated.vendorId,
           productId: updated.productId,
+          locationId: updated.locationId ?? null,
           price: updated.price,
           previousPrice: priceChanged ? previousPrice : undefined,
           previousEffectiveFromDate: priceChanged
@@ -1166,6 +1269,7 @@ export class VendorRatesService {
           status: updated.status,
           vendorId: updated.vendorId,
           productId: updated.productId,
+          locationId: updated.locationId ?? null,
         },
       },
       activity,
@@ -1196,6 +1300,7 @@ export class VendorRatesService {
         metadata: {
           vendorId: rate.vendorId,
           productId: rate.productId,
+          locationId: rate.locationId ?? null,
           price: rate.price,
           status: rate.status,
         },
@@ -1243,11 +1348,14 @@ export class VendorRatesService {
     rate: VendorRate,
     dto: Pick<
       BulkUpdateVendorRateItemDto,
-      'productId' | 'locationName' | 'price' | 'effectiveFromDate'
+      'productId' | 'locationId' | 'locationName' | 'price' | 'effectiveFromDate'
     >,
   ): void {
     if (dto.productId !== undefined) {
       rate.productId = dto.productId;
+    }
+    if (dto.locationId !== undefined) {
+      rate.locationId = dto.locationId;
     }
     if (dto.locationName !== undefined) {
       rate.locationName = this.normalizeOptionalText(dto.locationName);
@@ -1260,18 +1368,21 @@ export class VendorRatesService {
     }
   }
 
-  /** One rate row per vendor + product (client-rate style — no duplicates). */
+  /** One rate row per vendor + product + location (no duplicates). */
   private async ensureUniqueRate(
     vendorId: string,
     productId: string,
+    locationId: string | null | undefined,
     excludeId?: string,
   ): Promise<void> {
     const existing = await this.rateRepo.findOne({
-      where: { vendorId, productId },
+      where: locationId
+        ? { vendorId, productId, locationId }
+        : { vendorId, productId, locationId: IsNull() },
     });
     if (existing && existing.id !== excludeId) {
       throw new ConflictException(
-        'A rate already exists for this vendor and product — update it instead of creating a duplicate',
+        'A rate already exists for this vendor, product, and location — update it instead of creating a duplicate',
       );
     }
   }
@@ -1533,6 +1644,7 @@ export class VendorRatesService {
       relations: {
         vendor: { locations: { city: true, state: true } },
         product: true,
+        location: { city: true, state: true },
       },
     });
     if (!rate) {
@@ -1555,6 +1667,21 @@ export class VendorRatesService {
     if (!product) {
       throw new NotFoundException('Vendor product not found');
     }
+  }
+
+  private async ensureLocation(
+    vendorId: string,
+    locationId: string,
+  ): Promise<VendorLocation> {
+    const location = await this.locationRepo.findOne({
+      where: { id: locationId, vendorId },
+    });
+    if (!location) {
+      throw new BadRequestException(
+        'Location does not belong to this vendor',
+      );
+    }
+    return location;
   }
 
   private formatPrice(price: number): string {

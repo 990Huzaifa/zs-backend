@@ -22,6 +22,10 @@ export class CreateVendorRateItemDto {
   @IsUUID()
   productId: string;
 
+  /** Vendor location this rate belongs to. */
+  @IsUUID()
+  locationId: string;
+
   @IsOptional()
   @ValidateIf((_, v) => v !== null && v !== undefined && v !== '')
   @IsString()
@@ -69,6 +73,10 @@ export class UpdateVendorRateDto {
   productId?: string;
 
   @IsOptional()
+  @IsUUID()
+  locationId?: string;
+
+  @IsOptional()
   @ValidateIf((_, v) => v !== null && v !== undefined && v !== '')
   @IsString()
   @MinLength(1)
@@ -93,6 +101,10 @@ export class BulkUpdateVendorRateItemDto {
   @IsOptional()
   @IsUUID()
   productId?: string;
+
+  @IsOptional()
+  @IsUUID()
+  locationId?: string;
 
   @IsOptional()
   @ValidateIf((_, v) => v !== null && v !== undefined && v !== '')
@@ -181,6 +193,10 @@ export class VendorRateListQueryDto {
   @IsOptional()
   @IsUUID()
   productId?: string;
+
+  @IsOptional()
+  @IsUUID()
+  locationId?: string;
 
   @IsOptional()
   @IsEnum(RateStatus)
