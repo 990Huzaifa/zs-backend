@@ -9,6 +9,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Transaction } from '../transaction.entity';
+import { User } from '../user.entity';
 import { Vendor } from './vendor.entity';
 
 export enum VendorInvoiceStatus {
@@ -57,6 +58,13 @@ export class VendorInvoice {
     default: VendorInvoiceStatus.PENDING,
   })
   status: VendorInvoiceStatus;
+
+  @Column({ type: 'uuid' })
+  createdBy: string;
+
+  @ManyToOne(() => User, { onDelete: 'RESTRICT', nullable: false })
+  @JoinColumn({ name: 'createdBy' })
+  createdByUser: User;
 
   @CreateDateColumn()
   createdAt: Date;

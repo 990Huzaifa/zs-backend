@@ -74,6 +74,13 @@ export class VendorInvoicesService {
   ) {}
 
   async create(dto: CreateVendorInvoiceDto, activity?: ActivityActorContext) {
+    const createdBy = activity?.actor?.id;
+    if (!createdBy) {
+      throw new BadRequestException(
+        'Authenticated user is required to create a vendor invoice',
+      );
+    }
+
     await this.ensureVendor(dto.vendorId);
     const transactions = await this.resolveLinkableTransactions(
       dto.transactionIds,
@@ -99,6 +106,7 @@ export class VendorInvoicesService {
           proofImages,
           totalAmount: totalAmount.toFixed(2) as unknown as number,
           status: VendorInvoiceStatus.PENDING,
+          createdBy,
         }),
       );
 
@@ -799,6 +807,7 @@ export class VendorInvoicesService {
         this.s3Service.getObjectUrl(key),
       ),
       status: invoice.status,
+      createdBy: invoice.createdBy,
       vendor: invoice.vendor
         ? {
             id: invoice.vendor.id,
