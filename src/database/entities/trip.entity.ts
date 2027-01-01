@@ -452,6 +452,10 @@ export class TripPumpExpense {
   @Column({ type: 'varchar', nullable: true })
   lable?: string | null;
 
+  /** Multiple label+amount lines on one pump voucher. Existing `lable` / `amount` stay. */
+  @Column({ type: 'jsonb', nullable: true })
+  lableAmounts?: Array<{ lable: string; amount: number }> | null;
+
   @Column({ type: 'varchar', nullable: true })
   description?: string | null;
 

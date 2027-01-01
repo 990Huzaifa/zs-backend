@@ -126,7 +126,13 @@ export class VendorDetailLedgerService {
       const expenseDate = this.toDateString(expense.expenseDate);
       const credit = total > 0 ? total : hsdAmount;
       const tripCode = expense.trip?.tripCode?.trim() || null;
+      const labeled =
+        expense.lableAmounts
+          ?.map((item) => item.lable?.trim())
+          .filter(Boolean)
+          .join(', ') || null;
       const label =
+        labeled ||
         expense.lable?.trim() ||
         expense.vendorProduct?.name?.trim() ||
         'Gas Station';

@@ -1552,6 +1552,18 @@ export class TripsService {
     if (dto.lable !== undefined) {
       row.lable = this.nullableTrim(dto.lable);
     }
+    if (dto.lableAmounts !== undefined) {
+      row.lableAmounts = this.normalizePumpLableAmounts(dto.lableAmounts);
+      if (dto.cashAmount === undefined) {
+        const labeledCash = this.sumPumpLableAmounts(row.lableAmounts);
+        if (labeledCash > 0) {
+          row.cashAmount = this.formatMoney(labeledCash);
+        }
+      }
+      if (dto.lable === undefined && row.lableAmounts?.length) {
+        row.lable = this.nullableTrim(row.lableAmounts[0]?.lable);
+      }
+    }
     if (dto.description !== undefined) {
       row.description = this.nullableTrim(dto.description);
     }
@@ -1573,7 +1585,7 @@ export class TripsService {
           kind: 'pump',
           tripCode: trip.tripCode,
           voucherNumber: row.voucherNumber,
-          lable: row.lable,
+          lable: this.formatPumpLableSummary(row),
           description: row.description,
           cashAmount: Number(row.cashAmount) || 0,
           fuelAmount: Number(row.amount) || 0,
@@ -1692,7 +1704,7 @@ export class TripsService {
             kind: 'pump',
             tripCode: trip.tripCode,
             voucherNumber: row.voucherNumber,
-            lable: row.lable,
+            lable: this.formatPumpLableSummary(row),
             description: row.description,
             cashAmount: Number(row.cashAmount) || 0,
             fuelAmount: Number(row.amount) || 0,
@@ -2935,7 +2947,8 @@ export class TripsService {
       const fuel = Number(item.amount) || 0;
       const cash = Number(item.cashAmount) || 0;
       const total = Number(item.totalAmount) || 0;
-      if (fuel <= 0 && cash <= 0 && total <= 0) {
+      const labeled = this.sumPumpLableAmounts(item.lableAmounts);
+      if (fuel <= 0 && cash <= 0 && total <= 0 && labeled <= 0) {
         throw new BadRequestException(
           'Pump expense requires amount (fuel), cashAmount, or totalAmount',
         );
@@ -3259,12 +3272,19 @@ export class TripsService {
           slipNumber: this.nullableTrim(item.slipNumber),
           quantity: this.formatQty(item.quantity ?? 0),
           amount: this.formatMoney(item.amount ?? 0),
-          cashAmount: this.formatMoney(item.cashAmount ?? 0),
+          cashAmount: this.formatMoney(
+            item.cashAmount ?? this.sumPumpLableAmounts(item.lableAmounts),
+          ),
           totalAmount: this.formatMoney(
-            item.totalAmount ?? (item.amount ?? 0) + (item.cashAmount ?? 0),
+            item.totalAmount ??
+              (item.amount ?? 0) +
+                (item.cashAmount ?? this.sumPumpLableAmounts(item.lableAmounts)),
           ),
           expenseDate: item.expenseDate.slice(0, 10) as unknown as Date,
-          lable: this.nullableTrim(item.lable),
+          lable:
+            this.nullableTrim(item.lable) ??
+            this.nullableTrim(item.lableAmounts?.[0]?.lable),
+          lableAmounts: this.normalizePumpLableAmounts(item.lableAmounts),
           description: this.nullableTrim(item.description),
           proofImages: this.normalizeProofImages(item.proofImages),
           status: item.status ?? TripExpenseStatus.PENDING,
@@ -3450,12 +3470,17 @@ export class TripsService {
    * `amount` = fuel (HSD) credit; cash-only trips use cashAmount / totalAmount.
    */
   private resolvePumpLedgerAmount(
-    row: Pick<TripPumpExpense, 'amount' | 'cashAmount' | 'totalAmount'>,
+    row: Pick<
+      TripPumpExpense,
+      'amount' | 'cashAmount' | 'totalAmount' | 'lableAmounts'
+    >,
   ): number {
     const fuel = Number(row.amount) || 0;
     const cash = Number(row.cashAmount) || 0;
+    const labeled = this.sumPumpLableAmounts(row.lableAmounts);
+    const extra = cash > 0 ? cash : labeled;
     const total = Number(row.totalAmount) || 0;
-    const resolved = total > 0 ? total : fuel + cash;
+    const resolved = total > 0 ? total : fuel + extra;
     if (resolved <= 0) {
       throw new BadRequestException(
         'Pump expense requires amount (fuel), cashAmount, or totalAmount greater than 0',
@@ -3468,6 +3493,44 @@ export class TripsService {
     if (value === undefined || value === null) return null;
     const trimmed = value.trim();
     return trimmed.length ? trimmed : null;
+  }
+
+  private normalizePumpLableAmounts(
+    value?: Array<{ lable?: string | null; amount?: number | string | null }> | null,
+  ): Array<{ lable: string; amount: number }> | null {
+    if (value == null) return null;
+    const rows: Array<{ lable: string; amount: number }> = [];
+    for (const item of value) {
+      const lable = this.nullableTrim(item?.lable);
+      if (!lable) continue;
+      const amount = Number(item?.amount);
+      rows.push({
+        lable,
+        amount: Number.isFinite(amount) ? Math.round(amount * 100) / 100 : 0,
+      });
+    }
+    return rows.length ? rows : null;
+  }
+
+  private sumPumpLableAmounts(
+    value?: Array<{ amount?: number | string | null }> | null,
+  ): number {
+    if (!value?.length) return 0;
+    return value.reduce((sum, item) => {
+      const amount = Number(item?.amount);
+      return sum + (Number.isFinite(amount) ? amount : 0);
+    }, 0);
+  }
+
+  private formatPumpLableSummary(row: {
+    lable?: string | null;
+    lableAmounts?: Array<{ lable?: string | null }> | null;
+  }): string | null {
+    const fromRows = (row.lableAmounts ?? [])
+      .map((item) => item.lable?.trim())
+      .filter((item): item is string => Boolean(item));
+    if (fromRows.length) return fromRows.join(', ');
+    return this.nullableTrim(row.lable);
   }
 
   private toOptionalDateOnly(value?: string | null): Date | null {

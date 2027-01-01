@@ -357,6 +357,11 @@ export class VendorTransactionSummaryService {
   }
 
   private buildExpenseParticular(expense: TripPumpExpense): string {
+    const labeled = expense.lableAmounts
+      ?.map((item) => item.lable?.trim())
+      .filter(Boolean)
+      .join(', ');
+    if (labeled) return labeled;
     if (expense.lable?.trim()) return expense.lable.trim();
     if (expense.description?.trim()) return expense.description.trim();
     if (expense.vendorProduct?.name?.trim()) {

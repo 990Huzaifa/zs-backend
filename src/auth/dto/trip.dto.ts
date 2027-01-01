@@ -163,6 +163,17 @@ export class CreateTripOfficeExpenseDto {
   status?: TripExpenseStatus;
 }
 
+export class PumpExpenseLableAmountDto {
+  /** DB column spelling (`lable`). */
+  @IsString()
+  lable: string;
+
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  amount: number;
+}
+
 export class CreateTripPumpExpenseDto {
   @IsUUID()
   vendorId: string;
@@ -217,6 +228,14 @@ export class CreateTripPumpExpenseDto {
   @IsOptional()
   @IsString()
   lable?: string | null;
+
+  /** One voucher can hold multiple { lable, amount } lines. */
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => PumpExpenseLableAmountDto)
+  lableAmounts?: PumpExpenseLableAmountDto[] | null;
 
   @IsOptional()
   @IsString()
@@ -607,6 +626,14 @@ export class UpdateTripPumpExpenseDto {
   @ValidateIf((_, v) => v !== null)
   @IsString()
   lable?: string | null;
+
+  /** One voucher can hold multiple { lable, amount } lines. */
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => PumpExpenseLableAmountDto)
+  lableAmounts?: PumpExpenseLableAmountDto[] | null;
 
   @IsOptional()
   @ValidateIf((_, v) => v !== null)
